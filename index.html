@@ -1606,7 +1606,12 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
       <div class="panel">
         <h2>Mobile Reload Control · Balance, Alerts &amp; Recharge (Admin)</h2>
         <div class="hint">Network balance குறைந்தால் (Min alert-க்கு கீழ்) Cashier-க்கு எச்சரிக்கை வரும்; "Send to Admin" மூலம் WhatsApp செய்தி போகும். இங்கே Recharge சேர்க்கலாம்.</div>
-        <div class="tablewrap" id="reloadCtlBox"></div>
+        <div class="row" style="margin-bottom:8px"><button type="button" class="gold" id="openRlDash">📊 Reload Dashboard</button></div><div class="tablewrap" id="reloadCtlBox"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Reload Packages · Dialog / Airtel / Hutch (Admin)</h2>
+        <div id="reloadPkgBox"></div>
       </div>
 
       <div class="panel">
@@ -3048,7 +3053,7 @@ function billWaMessage(s,cust){
   const lines=s.items.map(x=>`${x.q}x ${x.n} - ${money(x.p*x.q*x.s)}`+(x.promoTxt?`\n   ${x.promoTxt}`:"")).join("\n");
   const discLine=((s.discount&&s.discount>0)?`Offer / Discount: ${money(-s.discount)}\n`:"")+(s.promoLabels&&s.promoLabels.length?s.promoLabels.map(l=>`${l}\n`).join(""):"");
   const isCred=s.method==="Credit"||!!s.cn;
-  const credLine=isCred?`Credit Amount: ${money(s.total)}\n`:"";
+  const credLine=isCred?`${s.paidNow>0?`Paid now: ${money(s.paidNow)}\n`:""}Credit Amount: ${money(s.creditDue!=null?s.creditDue:s.total)}\n`:"";
   const balLine=cust?`Total Customer Credit Bal: ${money(cust.bal||0)}\n`:"";
   return `${S.shop||"Galaxy Park"}\nBill: ${s.id}\nDate: ${new Date(s.t).toLocaleString("en-GB")}\n----------------\n${lines}\n----------------\n${discLine}${credLine}Total: ${money(s.total)} (${s.method})\n${balLine}${receiptPtsLines(s)}நன்றி! Thank you!`;
 }
@@ -3117,7 +3122,7 @@ function doLogin(){
   cur=u;lastPosterKey="";audit("LOGIN",`Signed in (${u.role})`);
     setTimeout(()=>{if(isApprover(cur)&&unackedAlerts().some(n=>n.sev==="red"))notifDlg(true)},700);
   $("loginScreen").classList.add("hidden");
-  if(u.role==="admin")openAdmin("overview");
+  if(u.role==="admin"){openAdmin("overview");if(S.rlDashDay!==todayIso())setTimeout(()=>reloadDashDlg(true),500)}
   else{
     openPos();
     const openShift=S.shifts.find(s=>s.by===u.u&&!s.closedAt);
@@ -3127,6 +3132,7 @@ function doLogin(){
 $("lBtn").onclick=doLogin;
 $("lPin").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 $("lUserInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("lPin").focus()});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="openRlDash")reloadDashDlg(false)});
 $("bOut").onclick=()=>{audit("LOGOUT","");cur=null;showLogin()};
 $("bAdmOut").onclick=()=>{audit("LOGOUT","");cur=null;showLogin()};
 
@@ -3173,7 +3179,7 @@ $("bAdmin").onclick=()=>openAdmin("overview");
 $("bToPos").onclick=openPos;
 
 // POS STATE, PROMOTIONS, RELOAD BALANCE, INVOICE MODE & LABEL PRINT
-let items=[], buf="", tend=0, qty=1, sel=-1, refund=false, invoiceMode=false, discType="none", discVal=0, pc=null, redeemOff=0, ptsCtx=null;
+let partPaid=0, items=[], buf="", tend=0, qty=1, sel=-1, refund=false, invoiceMode=false, discType="none", discVal=0, pc=null, redeemOff=0, ptsCtx=null;
 let invCustomer={name:"",phone:"",email:"",address:""};
 let idlePromoIdx=0,idlePromoPaused=false;
 const dlg=$("dlg");
@@ -3583,19 +3589,30 @@ function updateCashKeys(){
   });
 }
 /* ===== PAYMENT CONFIRMATION (sale is saved only after OK) ===== */
+function shortCashDlg(net,rec){
+  const need=net-rec;
+  showDlg(`<h3 style="color:#c9141c">${_t("Not enough cash","பணம் போதவில்லை")}</h3>
+    <div style="text-align:center;margin:8px 0">${_t("Bill","பில்")}: <b>${money(net)}</b> · ${_t("Received","பெற்றது")}: <b>${money(rec)}</b></div>
+    <div style="font-size:30px;font-weight:900;text-align:center;margin:8px 0;color:#c9141c">${_t("Pay "+money(need)+" more","இன்னும் "+money(need)+" செலுத்தவும்")}</div>
+    <div class="hint" style="text-align:center">${rec>0?_t("Or put the balance on CREDIT.","அல்லது மீதித் தொகையை CREDIT-ல் போடலாம்."):""}</div>
+    <div class="row" style="margin-top:12px"><button type="button" id="scBack">${_t("Back","பின்செல்")}</button>${rec>0?`<button type="button" class="gold" id="scCr">${_t("Balance "+money(need)+" → CREDIT","மீதி "+money(need)+" → CREDIT")}</button>`:""}</div>`,"min(400px,94vw)");
+  $("scBack").onclick=()=>dlg.close();
+  if($("scCr"))$("scCr").onclick=()=>{dlg.close();key("credit")};
+}
+const calcPartPaid=()=>{const p=bufP()||tend,n=netTotal();return(p>0&&p<n)?p:0};
 function payConfirm(method){
-  const net=netTotal(),sub=subTotal(),isRef=sub<0,tot=isRef?sub:net;
+  const net=netTotal(),sub=subTotal(),isRef=sub<0,tot=isRef?sub:(method==="Credit"?Math.max(net-partPaid,0):net);
   let rec=0;
-  if(method==="Cash"&&!isRef){rec=bufP()||tend||net;if(rec<net)return toast(_t("Not enough cash: ","குறைவான பணம்: ")+money(net-rec))}
+  if(method==="Cash"&&!isRef){rec=bufP()||tend||net;if(rec<net)return shortCashDlg(net,rec)}
   const label={Cash:"CASH",Card:"CARD",LankaQR:"QR",Credit:"CREDIT"}[method]||method;
   const extra=method==="Cash"&&!isRef?`<div style="text-align:center;margin-bottom:8px">${_t("Received","பெற்றது")}: <b>${money(rec)}</b> · ${_t("Change","மீதி")}: <b>${money(Math.max(rec-net,0))}</b></div>`
-    :method==="Credit"&&pc?`<div style="text-align:center;margin-bottom:8px">${esc(pc.name)} · ${_t("Balance after","பின் நிலுவை")}: <b>${money((pc.bal||0)+net)}</b></div><div style="text-align:center;margin-bottom:8px;color:#c9141c;font-weight:700">${_t("The FULL amount is added to credit (no payment taken now)","முழுத் தொகையும் கடனாக பதிவாகும் (இப்போது பணம் பெறப்படாது)")}</div>`:"";
+    :method==="Credit"&&pc?`<div style="text-align:center;margin-bottom:8px">${esc(pc.name)} · ${_t("Balance after","பின் நிலுவை")}: <b>${money((pc.bal||0)+tot)}</b></div>${partPaid>0?`<div style="text-align:center;margin-bottom:8px">${_t("Cash received now","இப்போது பெற்ற பணம்")}: <b>${money(partPaid)}</b> · ${_t("Bill","பில்")}: <b>${money(net)}</b></div><div style="text-align:center;margin-bottom:8px;color:#c9141c;font-weight:700">${_t("Only the balance is added to credit","மீதித் தொகை மட்டும் கடனாக பதிவாகும்")}</div>`:`<div style="text-align:center;margin-bottom:8px;color:#c9141c;font-weight:700">${_t("The FULL amount is added to credit (no payment taken now)","முழுத் தொகையும் கடனாக பதிவாகும் (இப்போது பணம் பெறப்படாது)")}</div>`}`:"";
   showDlg(`<h3>${isRef?_t("Confirm REFUND","REFUND உறுதி"):_t("Confirm "+label+" payment",label+" பணம் செலுத்தல் உறுதி")}</h3>
     <div style="font-size:32px;font-weight:900;text-align:center;margin:10px 0">${money(tot)}</div>${extra}
     <div class="hint keep" style="text-align:center">${items.length} ${_t("lines","பொருட்கள்")}</div>
     <div class="row" style="margin-top:12px"><button type="button" id="pcNo">${_t("Cancel","ரத்து")}</button><button type="button" class="go" id="pcOk">OK</button></div>`,"min(380px,94vw)");
   $("pcOk").focus();
-  $("pcNo").onclick=()=>{if(method==="Credit")pc=null;dlg.close()};
+  $("pcNo").onclick=()=>{if(method==="Credit"){pc=null;partPaid=0}dlg.close()};
   $("pcOk").onclick=()=>{
     $("pcOk").disabled=true;dlg.close();
     if(method==="Cash"){if(bufP()){tend=bufP();buf=""}else if(!tend)tend=Math.max(net,0)}
@@ -3635,7 +3652,9 @@ function key(k){
     if(!items.length)return;
     if(invoiceMode)return finalizeInvoice();
     redeemOff=0;if(ptsCtx)ptsCtx.use=0;renderPtsStrip(true);
-    buf="";tend=0;   /* any typed / entered payment is ignored: the FULL bill goes on credit */
+    {const n=netTotal(),p=bufP()||tend;if(n>0&&p>=n)return toast(_t("Amount covers the full bill - press CASH","முழுத் தொகை கொடுக்கப்பட்டது - CASH அழுத்தவும்"))}
+    partPaid=calcPartPaid();   /* cash already entered (less than the bill) is taken now; only the balance goes on credit */
+    buf="";tend=0;
     draw();
     return creditDlg();
   }
@@ -3876,6 +3895,9 @@ function finish(method){
   }
 
   if(method==="Cash"&&tend<t&&t>0)return toast("குறைவான பணம்: "+money(t-tend));
+  const paidNow=method==="Credit"?Math.min(Math.max(partPaid,0),Math.max(t,0)):0;
+  const creditPart=method==="Credit"?t-paidNow:0;
+  if(method==="Credit"&&pc){const lim=custLimit(pc);if(lim>0&&(pc.bal||0)+creditPart>lim){partPaid=0;return toast(_t(`Credit limit exceeded: limit ${money(lim)} · available ${money(Math.max(lim-(pc.bal||0),0))}`,`Credit வரம்பு மீறல்: வரம்பு ${money(lim)} · மீதம் ${money(Math.max(lim-(pc.bal||0),0))}`))}}
   const given=t<0?t:(method==="Cash"?tend:t);
   const activeCust=pc;
   const sale={
@@ -3893,7 +3915,7 @@ function finish(method){
     method,given,
     change:t<0?0:Math.max(given-t,0),
     isCredit:method==="Credit",
-    creditDue:method==="Credit"?t:0,
+    creditDue:creditPart,paidNow,settled:0,
     custName:activeCust?activeCust.name:((saleCust&&saleCust.name)||""),
     custPhone:activeCust?activeCust.phone:((saleCust&&saleCust.phone)||""),
     custEmail:(saleCust&&saleCust.email)||"",
@@ -3907,16 +3929,16 @@ function finish(method){
   try{
     S.sales.push(sale);
     if(hasPerm("stock"))stockOut(sale);
-    if(method==="Credit"&&activeCust){activeCust.bal=(activeCust.bal||0)+t;sale.cn=activeCust.id}
+    if(method==="Credit"&&activeCust){activeCust.bal=(activeCust.bal||0)+creditPart;sale.cn=activeCust.id}
     const _cn=sale.custName?` · ${sale.custName}${sale.custPhone?" "+sale.custPhone:""}`:"";
     if(_hasRef)audit("REFUND_NOBILL",`${money(Math.abs(sub))} · ${items.length} lines · ${method}${_ap&&_ap.reason?" · reason: "+_ap.reason:""}${_ap&&cur&&_ap.approver!==cur.u?" · approved by "+_ap.approver:""}`,sale.id,"warn");
     else audit("SALE",`${money(t)} · ${method} · ${items.length} lines${dInfo.amt?" · discount "+money(dInfo.amt):""}${_cn}`,sale.id);
     save();
   }finally{_audCtx--}
   drawGrid();
-  if(method==="Cash")drawer(true);
+  if(method==="Cash"||paidNow>0)drawer(true);
   receipt(sale,activeCust);
-  saleCust=null;_refOK=null;pc=null;items=[];tend=0;buf="";qty=1;sel=-1;refund=false;invoiceMode=false;discType="none";discVal=0;ptsCtx=null;redeemOff=0;idlePromoPaused=false;renderPtsStrip(true);draw();
+  partPaid=0;saleCust=null;_refOK=null;pc=null;items=[];tend=0;buf="";qty=1;sel=-1;refund=false;invoiceMode=false;discType="none";discVal=0;ptsCtx=null;redeemOff=0;idlePromoPaused=false;renderPtsStrip(true);draw();
 }
 
 function triggerPrintHtml(htmlContent){
@@ -3936,7 +3958,7 @@ function receipt(s,cust){
   const discLine=((s.discount&&s.discount>0)?`Offer / Disc: ${money(-s.discount)}\n`:"")+(s.promoLabels&&s.promoLabels.length?s.promoLabels.map(l=>`  * ${l}\n`).join(""):"");
   const isCred=s.method==="Credit"||!!s.cn;
   const cObj=cust||(s.cn?S.cust.find(x=>String(x.id)===String(s.cn)):null);
-  const credLine=isCred?`Credit: ${money(s.total)}${cObj?` · ${cObj.name} (Bal: ${money(cObj.bal||0)})`:""}\n`:"";
+  const credLine=isCred?`${s.paidNow>0?`Paid now: ${money(s.paidNow)}\n`:""}Credit: ${money(s.creditDue!=null?s.creditDue:s.total)}${cObj?` · ${cObj.name} (Bal: ${money(cObj.bal||0)})`:""}\n`:"";
   showDlg(`<h3>Receipt · ${esc(s.id)}</h3><div id="billprint"><div><b>${esc(S.shop||"MY SHOP")}</b></div>${S.addr?`<div>${esc(S.addr)}</div>`:""}${S.sp?`<div>Tel: ${esc(S.sp)}</div>`:""}<pre>Bill: ${s.id}\nCashier: ${esc(s.u||"")}\n${d.toLocaleString("en-GB")}\n--------------------------------\n${L}\n--------------------------------\n${discLine}${credLine}TOTAL: ${money(s.total)}\n${s.method}: ${money(s.given)}\nChange: ${money(s.change)}\n${receiptPtsLines(s)}${vatSplit(s.items).join("\n")}\nநன்றி! Thank you!</pre><div><svg id="billbarcode"></svg><div>${s.id}</div></div></div><div class="row"><button class="primary" id="billprintbtn">Print</button><button id="billpdfbtn">PDF</button><button class="go" onclick="dlg.close()">Next sale</button></div>`);
   try{if(window.JsBarcode)JsBarcode("#billbarcode",s.id,{format:"CODE128",width:2,height:50,displayValue:false})}catch(e){}
   $("billprintbtn").onclick=()=>triggerPrintHtml($("billprint").outerHTML);
@@ -4185,7 +4207,7 @@ function refundBill(s){
 function shiftStats(shift){
   const end=shift.closedAt||Date.now();
   const sSales=S.sales.filter(x=>x.t>=shift.openedAt&&x.t<=end&&matchesCashier(x,{u:shift.by,name:shift.name}));
-  const cashSales=sSales.filter(x=>x.method==="Cash").reduce((a,x)=>a+(x.total||0),0);
+  const cashSales=sSales.filter(x=>x.method==="Cash").reduce((a,x)=>a+(x.total||0),0)+sSales.filter(x=>x.method==="Credit").reduce((a,x)=>a+(x.paidNow||0),0)+(S.pay||[]).filter(p=>p.by===shift.by&&p.t>=shift.openedAt&&p.t<=end).reduce((a,p)=>a+(p.a||0),0);
   const drops=(shift.drops||[]).reduce((a,d)=>a+(d.amt||0),0);
   const expectedCash=(shift.openCash||0)+cashSales-drops;
   return {sSales,cashSales,drops,expectedCash};
@@ -4265,7 +4287,7 @@ $("bDepts").onclick=deptsDlg;
 $("bZ").onclick=()=>{
   if(!hasPerm("reports"))return toast("Reports அனுமதி இல்லை");
   const day=new Date().toLocaleDateString("sv"), s=S.sales.filter(x=>new Date(x.t).toLocaleDateString("sv")===day);
-  const sum=m=>s.filter(x=>x.method===m).reduce((a,x)=>a+(x.total||0),0), all=s.flatMap(x=>x.items);
+  const sum=m=>s.filter(x=>x.method===m).reduce((a,x)=>a+(m==="Credit"?(x.creditDue!=null?x.creditDue:(x.total||0)):(x.total||0)),0)+(m==="Cash"?s.filter(x=>x.method==="Credit").reduce((a,x)=>a+(x.paidNow||0),0):0), all=s.flatMap(x=>x.items);
   const prf=s.reduce((a,x)=>a+(x.profit!=null?x.profit:saleProfit(x)),0);
   const summaryText=`${S.shop||"Galaxy Park"} · Day end (${day})\nBills: ${s.length}\nCash: ${money(sum("Cash"))}\nCard: ${money(sum("Card"))}\nQR: ${money(sum("LankaQR"))}\nCredit: ${money(sum("Credit"))}\nNET TOTAL: ${money(s.reduce((a,x)=>a+(x.total||0),0))}\nPROFIT: ${money(prf)}`;
   showDlg(`<h3>Day end · ${day}</h3><pre>Bills: ${s.length}\nCash: ${money(sum("Cash"))}\nCard: ${money(sum("Card"))}\nQR: ${money(sum("LankaQR"))}\nCredit: ${money(sum("Credit"))}\nNET TOTAL: ${money(s.reduce((a,x)=>a+(x.total||0),0))}\nPROFIT: ${money(prf)}\n${vatSplit(all).join("\n")}</pre><div class="row"><button class="go" id="dayWaBtn">WhatsApp</button><button class="primary" id="dayPrintBtn">Print</button><button onclick="dlg.close()">Close</button></div>`);
@@ -4383,41 +4405,77 @@ function deptsDlg(){
   $("da").onclick=()=>deptDlg(-1);
 }
 
+const custLimit=c=>{if(!c)return 0;if(c.limit!=null&&c.limit!=="")return +c.limit||0;return +S.defCreditLimit||0};
 function creditDlg(preselectedId){
   {const bd=creditBlockedDept();if(bd)return toast(`${bd} பிரிவுக்கு Credit அனுமதி இல்லை (Admin)`)}
-  const t=netTotal();if(t<=0)return toast("முதலில் பொருட்களைச் சேர்க்கவும்");
-  showDlg(`<h3>Credit sale · ${money(t)}</h3><label>Customer</label><select id="cs"><option value="">+ New customer</option>${S.cust.map(c=>`<option value="${c.id}" ${String(c.id)===String(preselectedId)?"selected":""}>${esc(c.name)} (${esc(c.phone)}) · ${money(c.bal||0)}</option>`).join("")}</select><div id="nc"><label>Name</label><input id="cn"><label>WhatsApp / Phone (07xxxxxxxx)</label><input id="cp"></div><div class="row"><button onclick="dlg.close()">Cancel</button><button class="go" id="cok">Confirm</button></div>`);
-  $("nc").style.display=$("cs").value?"none":"";
-  $("cs").onchange=()=>$("nc").style.display=$("cs").value?"none":"";
+  const bill=netTotal();if(bill<=0)return toast("முதலில் பொருட்களைச் சேர்க்கவும்");
+  if(preselectedId!=null&&!partPaid)partPaid=calcPartPaid();
+  const t=Math.max(bill-partPaid,0);
+  const lim=c=>{const l=custLimit(c);return l>0?` · limit ${money(l)}`:""};
+  showDlg(`<h3>Credit sale · ${money(t)}</h3>${partPaid>0?`<div class="hint">${_t("Bill","பில்")} ${money(bill)} · ${_t("Cash received","பெற்ற பணம்")} ${money(partPaid)} · ${_t("On credit","கடனில்")} <b>${money(t)}</b></div>`:""}<label>Customer</label><select id="cs"><option value="">+ New customer</option>${S.cust.map(c=>`<option value="${c.id}" ${String(c.id)===String(preselectedId)?"selected":""}>${esc(c.name)} (${esc(c.phone)}) · ${money(c.bal||0)}${lim(c)}</option>`).join("")}</select><div id="nc"><label>Name</label><input id="cn"><label>WhatsApp / Phone (07xxxxxxxx)</label><input id="cp"><label>Credit limit (Rs.) · ${_t("blank = default, 0 = no limit","வெறுமை = default, 0 = வரம்பு இல்லை")}</label><input id="cl" type="number" step="0.01" placeholder="${(+S.defCreditLimit||0)/100}"></div><div id="climInfo" class="hint"></div><div class="row"><button id="ccan">Cancel</button><button class="go" id="cok">Confirm</button></div>`);
+  const info=()=>{const c=S.cust.find(x=>String(x.id)===$("cs").value);const l=custLimit(c);$("climInfo").innerHTML=c&&l>0?`${_t("Credit limit","Credit வரம்பு")}: <b>${money(l)}</b> · ${_t("Used","பயன்படுத்தியது")}: ${money(c.bal||0)} · ${_t("Available","மீதம்")}: <b>${money(Math.max(l-(c.bal||0),0))}</b>`:""};
+  $("ccan").onclick=()=>{partPaid=0;dlg.close()};
+  $("nc").style.display=$("cs").value?"none":"";info();
+  $("cs").onchange=()=>{$("nc").style.display=$("cs").value?"none":"";info()};
   $("cok").onclick=()=>{
-    let c;
+    let c,isNew=false;
     if($("cs").value)c=S.cust.find(x=>String(x.id)===$("cs").value);
-    else{const n=$("cn").value.trim(),p=waNum($("cp").value);if(!n||p.length<10)return toast("பெயர் மற்றும் WhatsApp எண் தேவை");c={id:Date.now(),name:n,phone:p,bal:0};S.cust.push(c)}
+    else{const n=$("cn").value.trim(),p=waNum($("cp").value);if(!n||p.length<10)return toast("பெயர் மற்றும் WhatsApp எண் தேவை");c={id:Date.now(),name:n,phone:p,bal:0};const lv=$("cl").value.trim();if(lv!=="")c.limit=Math.max(0,Math.round(parseFloat(lv)*100)||0);isNew=true}
+    const l=custLimit(c);
+    if(l>0&&(c.bal||0)+t>l)return toast(_t(`Credit limit exceeded: limit ${money(l)} · available ${money(Math.max(l-(c.bal||0),0))}`,`Credit வரம்பு மீறல்: வரம்பு ${money(l)} · மீதம் ${money(Math.max(l-(c.bal||0),0))}`));
+    if(isNew)S.cust.push(c);
     pc=c;payConfirm("Credit");
   };
 }
 
+/* ===== CUSTOMER PENDING BILLS + PAYMENT (FIFO, oldest bill first) ===== */
+function custPending(c){
+  const bills=S.sales.filter(s=>String(s.cn)===String(c.id)&&s.method==="Credit"&&!s.isRefund).sort((a,b)=>a.t-b.t);
+  const due=s=>(s.creditDue!=null?s.creditDue:(s.total||0));
+  let sum=bills.reduce((a,s)=>a+Math.max(due(s)-(s.settled||0),0),0);
+  let excess=sum-Math.max(c.bal||0,0);
+  if(excess>0){bills.forEach(s=>{if(excess<=0)return;const o=Math.max(due(s)-(s.settled||0),0),k=Math.min(o,excess);if(k>0){s.settled=(s.settled||0)+k;excess-=k}});save()}
+  const list=bills.map(s=>({s,total:due(s),paid:s.settled||0,out:Math.max(due(s)-(s.settled||0),0)})).filter(x=>x.out>0);
+  const billsSum=list.reduce((a,x)=>a+x.out,0);
+  return {list,billsSum,other:Math.max((c.bal||0)-billsSum,0)};
+}
+function creditPayDlg(c,afterFn){
+  const P=custPending(c),bal=c.bal||0,lim=custLimit(c);
+  const rows=P.list.map(x=>`<div class="ln" style="grid-template-columns:1fr auto"><span><b>${esc(x.s.id)}</b> · ${new Date(x.s.t).toLocaleDateString("en-GB")}<br><small class="muted">${_t("Credit","கடன்")} ${money(x.total)}${x.paid?` · ${_t("paid","செலுத்தியது")} ${money(x.paid)}`:""}</small></span><b>${money(x.out)}</b></div>`).join("")+(P.other>0?`<div class="ln" style="grid-template-columns:1fr auto"><span>${_t("Previous / opening balance","முந்தைய நிலுவை")}</span><b>${money(P.other)}</b></div>`:"");
+  showDlg(`<h3>${esc(c.name)} · ${esc(c.phone||"")}</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span>${_t("NET TOTAL DUE","மொத்த நிலுவை")}</span><span style="font-size:28px;font-weight:900;color:${bal>0?"#c9141c":"#0a8f4f"}">${money(bal)}</span></div>
+    ${lim>0?`<div class="hint">${_t("Credit limit","Credit வரம்பு")}: ${money(lim)} · ${_t("Available","மீதம்")}: ${money(Math.max(lim-bal,0))}</div>`:""}
+    <h4 style="margin:10px 0 4px">${_t("Pending bills","நிலுவை பில்கள்")} (${P.list.length})</h4>
+    <div style="max-height:34vh;overflow:auto">${rows||`<p class="muted">${_t("No pending bills","நிலுவை பில்கள் இல்லை")}</p>`}</div>
+    ${bal>0?`<label>${_t("Paying now (Rs.)","இப்போது செலுத்தும் தொகை (Rs.)")}</label><div style="display:flex;gap:6px"><input id="cpAmt" type="number" step="0.01" value="${(bal/100).toFixed(2)}"><button type="button" id="cpFull">${_t("Full","முழுவதும்")}</button></div><div id="cpAfter" class="hint" style="margin-top:6px"></div>`:""}
+    <div class="row" style="margin-top:12px"><button type="button" onclick="dlg.close()">Close</button><button type="button" class="go" id="cpWa">WA</button>${items.length?`<button type="button" class="gold" id="cpCr">Credit Sale</button>`:""}${bal>0?`<button type="button" class="primary" id="cpPay">${_t("Receive payment","பணம் பெறு")}</button>`:""}</div>`);
+  const upd=()=>{const el=$("cpAmt");if(!el)return;const a=Math.round((parseFloat(el.value)||0)*100);$("cpAfter").innerHTML=a>bal?`<span style="color:#c9141c">${_t("More than the balance","நிலுவையை விட அதிகம்")}</span>`:`${_t("Paying","செலுத்துவது")}: <b>${money(Math.max(a,0))}</b> · ${_t("Balance after","பின் நிலுவை")}: <b>${money(Math.max(bal-Math.max(a,0),0))}</b>`};
+  if($("cpAmt")){$("cpAmt").addEventListener("input",upd);$("cpFull").onclick=()=>{$("cpAmt").value=(bal/100).toFixed(2);upd()};upd();$("cpAmt").focus();$("cpAmt").select()}
+  $("cpWa").onclick=()=>waOpen(c.phone,`Hello ${c.name}, balance at ${S.shop||"Galaxy Park"}: ${money(c.bal||0)}. நன்றி.`);
+  if($("cpCr"))$("cpCr").onclick=()=>{dlg.close();pc=c;creditDlg(c.id)};
+  if($("cpPay"))$("cpPay").onclick=()=>{
+    const a=Math.round((parseFloat($("cpAmt").value)||0)*100);
+    if(a<=0)return toast(_t("Enter an amount","தொகையை உள்ளிடவும்"));
+    if(a>bal)return toast(_t("More than the balance","நிலுவையை விட அதிகம்"));
+    let left=a;P.list.forEach(x=>{if(left<=0)return;const k=Math.min(x.out,left);x.s.settled=(x.s.settled||0)+k;left-=k});
+    c.bal=bal-a;S.pay.push({t:Date.now(),c:c.id,a,by:cur?cur.u:""});
+    audit("CREDIT_PAYMENT",`${c.name} · ${money(a)} · balance ${money(c.bal)}`,String(c.id));
+    save();drawer(true);toast(_t("Payment recorded: ","Payment பதிவு: ")+money(a)+" · "+_t("Balance","நிலுவை")+" "+money(c.bal));
+    if(afterFn)afterFn();creditPayDlg(c,afterFn);
+  };
+}
+
 function customerDetailDlg(matches,queryText){
-  const rows=matches.map(c=>{
-    const cbills=S.sales.filter(s=>String(s.cn)===String(c.id)).slice(-5).reverse();
-    const bHtml=cbills.length?cbills.map(b=>`<div><small>${esc(b.id)} · ${new Date(b.t).toLocaleDateString("en-GB")} · ${money(b.total)}</small></div>`).join(""):`<div><small class="muted">கடன் பில்கள் இல்லை</small></div>`;
-    return `<div class="ln" style="grid-template-columns:1fr auto"><div><b>${esc(c.name)}</b> <span class="pill ${c.bal>0?"amber":"green"}">Bal: ${money(c.bal||0)}</span><br><small>Phone / WA: ${esc(c.phone)}</small>${bHtml}</div><div class="actions"><button class="gold" data-usecred="${c.id}">Credit Sale</button><button data-paycust="${c.id}">Paid</button><button class="go" data-wacust="${c.id}">WA</button></div></div>`;
-  }).join("");
+  if(matches.length===1)return creditPayDlg(matches[0]);
+  const rows=matches.map(c=>{const P=custPending(c);
+    return `<div class="ln" style="grid-template-columns:1fr auto"><div><b>${esc(c.name)}</b> <span class="pill ${c.bal>0?"amber":"green"}">Bal: ${money(c.bal||0)}</span><br><small>Phone / WA: ${esc(c.phone)} · ${P.list.length} ${_t("pending bills","நிலுவை பில்கள்")}</small></div><div class="actions"><button class="primary" data-opencust="${c.id}">Bills / Pay</button><button class="gold" data-usecred="${c.id}">Credit Sale</button></div></div>`}).join("");
   showDlg(`<h3>Customer Details · "${esc(queryText)}"</h3><div>${rows}</div><div class="row"><button onclick="dlg.close()">Close</button></div>`);
+  dlg.querySelectorAll("[data-opencust]").forEach(b=>b.onclick=()=>{const c=S.cust.find(x=>String(x.id)===b.dataset.opencust);if(c)creditPayDlg(c)});
   dlg.querySelectorAll("[data-usecred]").forEach(b=>b.onclick=()=>{
     const c=S.cust.find(x=>String(x.id)===b.dataset.usecred);
     if(!c)return;
     if(!items.length){pc=c;dlg.close();toast(`Customer selected: ${c.name} (${money(c.bal||0)})`);return}
-    dlg.close();creditDlg(c.id);
-  });
-  dlg.querySelectorAll("[data-paycust]").forEach(b=>b.onclick=()=>{
-    const c=S.cust.find(x=>String(x.id)===b.dataset.paycust);if(!c)return;
-    const a=Math.round((parseFloat(prompt(`${c.name} · Current balance: ${money(c.bal||0)}\nPaid amount (Rs.):`)||0))*100);
-    if(a>0){c.bal=(c.bal||0)-a;S.pay.push({t:Date.now(),c:c.id,a});save();customerDetailDlg([c],c.name)}
-  });
-  dlg.querySelectorAll("[data-wacust]").forEach(b=>b.onclick=()=>{
-    const c=S.cust.find(x=>String(x.id)===b.dataset.wacust);
-    if(c)waOpen(c.phone,`Hello ${c.name}, balance at ${S.shop||"Galaxy Park"}: ${money(c.bal||0)}. நன்றி.`);
+    dlg.close();partPaid=calcPartPaid();creditDlg(c.id);
   });
 }
 
@@ -4991,12 +5049,12 @@ function activeCashiers(){return S.users.filter(u=>u.role!=="admin"&&u.active!==
 function permCount(u){return Object.values(u.perms||ALL_PERMS).filter(Boolean).length}
 
 function addCustomerDlg(){
-  showDlg(`<h3>Add Customer</h3><label>Customer Name</label><input id="ncName" placeholder="பெயர்"><label>Phone / WhatsApp Number</label><input id="ncPhone" placeholder="07xxxxxxxx"><label>Opening Balance (Rs.)</label><input id="ncBal" type="number" step="0.01" value="0"><div class="row"><button onclick="dlg.close()">Cancel</button><button class="go" id="ncSave">Save</button></div>`);
+  showDlg(`<h3>Add Customer</h3><label>Customer Name</label><input id="ncName" placeholder="பெயர்"><label>Phone / WhatsApp Number</label><input id="ncPhone" placeholder="07xxxxxxxx"><label>Opening Balance (Rs.)</label><input id="ncBal" type="number" step="0.01" value="0"><label>Credit Limit (Rs.) · blank = default, 0 = no limit</label><input id="ncLim" type="number" step="0.01"><div class="row"><button onclick="dlg.close()">Cancel</button><button class="go" id="ncSave">Save</button></div>`);
   $("ncSave").onclick=()=>{
     const name=$("ncName").value.trim(), phone=waNum($("ncPhone").value);
     const bal=Math.round((parseFloat($("ncBal").value)||0)*100);
     if(!name||phone.length<10)return toast("பெயர் மற்றும் சரியான போன் எண் தேவை");
-    S.cust.push({id:Date.now(),name,phone,bal});
+    {const nc={id:Date.now(),name,phone,bal},lv=$("ncLim").value.trim();if(lv!=="")nc.limit=Math.max(0,Math.round(parseFloat(lv)*100)||0);S.cust.push(nc)}
     save();dlg.close();renderAllAdmin();toast("Customer சேர்க்கப்பட்டது");
   };
 }
@@ -5082,11 +5140,17 @@ function renderAllAdmin(){
 
   const cq=($("custSearch").value||"").toLowerCase(), cqDig=cq.replace(/\D/g,"");
   const clist=S.cust.filter(c=>!cq||(c.name||"").toLowerCase().includes(cq)||(cqDig&&String(c.phone||"").includes(cqDig)));
-  $("customerRows").innerHTML=clist.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td><span class="pill ${c.bal>0?"amber":"green"}">${money(c.bal||0)}</span></td><td>${c.noPts?`<span class="pill">No points</span>`:`<span class="pill amber">${ptsBal(c)}</span>`}</td><td><div class="actions"><button class="gold" data-admpts="${c.id}">Points</button><button data-admpay="${c.id}">Paid</button><button class="go" data-admwa="${c.id}">WA</button></div></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Customers இல்லை</td></tr>`;
+  $("customerRows").innerHTML=clist.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td><span class="pill ${c.bal>0?"amber":"green"}">${money(c.bal||0)}</span>${custLimit(c)>0?`<br><small class="muted">limit ${money(custLimit(c))}</small>`:""}</td><td>${c.noPts?`<span class="pill">No points</span>`:`<span class="pill amber">${ptsBal(c)}</span>`}</td><td><div class="actions"><button class="gold" data-admpts="${c.id}">Points</button><button data-admpay="${c.id}">Paid</button><button data-admlim="${c.id}">Limit</button><button class="go" data-admwa="${c.id}">WA</button></div></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Customers இல்லை</td></tr>`;
   $("customerRows").querySelectorAll("[data-admpay]").forEach(b=>b.onclick=()=>{
     const c=S.cust.find(x=>String(x.id)===b.dataset.admpay);if(!c)return;
-    const a=Math.round((parseFloat(prompt(`${c.name} · Balance: ${money(c.bal||0)}\nPaid amount (Rs.):`)||0))*100);
-    if(a>0){c.bal=(c.bal||0)-a;S.pay.push({t:Date.now(),c:c.id,a});save();renderAllAdmin();toast("Payment பதிவு செய்யப்பட்டது")}
+    creditPayDlg(c,()=>renderAllAdmin());
+  });
+  $("customerRows").querySelectorAll("[data-admlim]").forEach(b=>b.onclick=()=>{
+    const c=S.cust.find(x=>String(x.id)===b.dataset.admlim);if(!c)return;
+    const v=prompt(`${c.name} · Credit limit (Rs.)\n${custLimit(c)>0?"Current: "+money(custLimit(c)):"Current: no limit"}\n0 = no limit · blank = use default (${money(+S.defCreditLimit||0)})`);
+    if(v===null)return;
+    if(v.trim()==="")delete c.limit;else c.limit=Math.max(0,Math.round((parseFloat(v)||0)*100));
+    audit("CREDIT_LIMIT",`${c.name} · ${c.limit!=null?money(c.limit):"default"}`,String(c.id));save();renderAllAdmin();toast("Credit limit updated");
   });
   $("customerRows").querySelectorAll("[data-admwa]").forEach(b=>b.onclick=()=>{
     const c=S.cust.find(x=>String(x.id)===b.dataset.admwa);
@@ -5915,7 +5979,7 @@ function buildBillSheetHtml(s,c,design){
   if(s.ptsOff>0)tot.push([`POINTS USED (${s.ptsUsed||0})`,"-"+money(s.ptsOff)]);
   tot.push(["TOTAL",money(s.total),1]);
   if(t.showPay&&s.method){
-    if(s.method==="Credit"||s.cn)tot.push(["ON CREDIT",money(s.total)]);
+    if(s.method==="Credit"||s.cn){if(s.paidNow>0)tot.push(["PAID NOW",money(s.paidNow)]);tot.push(["ON CREDIT",money(s.creditDue!=null?s.creditDue:s.total)])}
     else{tot.push([String(s.method).toUpperCase()+" PAID",money(s.given||s.total)]);if(s.change>0)tot.push(["CHANGE",money(s.change)])}
   }
   const totHtml=tot.map(r=>`<tr class="${r[2]?"grand":""}"><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td></tr>`).join("");
@@ -6814,6 +6878,30 @@ function rlCheckLow(){
   };
 }
 
+
+/* ===== ADMIN START DASHBOARD: edit / update reload balances + default credit limit ===== */
+function reloadDashDlg(auto){
+  const nets=reloadNets();
+  const rows=nets.map(n=>`<div class="ln" style="grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end"><div><b>${esc(n)}</b><br><small class="muted">${_t("Now","தற்போது")}: ${money(getReloadBalance(n))}${getReloadBalance(n)<rlMin(n)?` · <span style="color:#c9141c">LOW</span>`:""}</small></div><div><label style="margin:0">${_t("Set balance","இருப்பு")} (Rs.)</label><input data-rdset="${esc(n)}" type="number" step="0.01" value="${(getReloadBalance(n)/100).toFixed(2)}"></div><div><label style="margin:0">+ ${_t("Add","சேர்")} (Rs.)</label><input data-rdadd="${esc(n)}" type="number" step="0.01" placeholder="0"></div></div>`).join("");
+  showDlg(`<h3>📊 ${_t("Reload Dashboard","Reload Dashboard")}</h3><div class="hint">${_t("Edit the reload balance of each network, or add a recharge.","ஒவ்வொரு Network-இன் Reload இருப்பையும் திருத்தலாம் அல்லது Recharge சேர்க்கலாம்.")}</div>${rows||`<p class="muted">${_t("No reload networks set up","Reload Network எதுவும் இல்லை")}</p>`}
+    <label>${_t("Default credit limit per customer (Rs.) · 0 = no limit","ஒரு Customer-க்கான default Credit வரம்பு (Rs.) · 0 = வரம்பு இல்லை")}</label><input id="rdLim" type="number" step="0.01" value="${((+S.defCreditLimit||0)/100).toFixed(2)}">
+    <div class="row" style="margin-top:14px"><button type="button" id="rdLater">${auto?_t("Later","பிறகு"):_t("Close","மூடு")}</button><button type="button" class="go" id="rdSave">✓ ${_t("Save","சேமி")}</button></div>`,"min(640px,96vw)");
+  S.rlDashDay=todayIso();save();
+  $("rdLater").onclick=()=>dlg.close();
+  $("rdSave").onclick=()=>{
+    nets.forEach(n=>{
+      const cur0=getReloadBalance(n),ns=dlg.querySelector(`[data-rdset="${CSS.escape(n)}"]`),na=dlg.querySelector(`[data-rdadd="${CSS.escape(n)}"]`);
+      const setV=Math.round((parseFloat(ns.value)||0)*100),addV=Math.round((parseFloat(na.value)||0)*100);
+      if(setV!==cur0)rlLogChange(n,cur0,setV);
+      if(addV>0)rlLog("topup",n,addV);
+      if(setV!==cur0||addV>0){setReloadBalance(n,setV+addV);audit("RELOAD_DASHBOARD",`${n} · ${money(cur0)} → ${money(setV+addV)}`,n,"warn")}
+    });
+    S.defCreditLimit=Math.max(0,Math.round((parseFloat($("rdLim").value)||0)*100));
+    save();try{drawGrid();rlCheckLow()}catch(e){}
+    dlg.close();toast(_t("Dashboard updated","Dashboard புதுப்பிக்கப்பட்டது"));
+  };
+}
+
 /* ---- Shift open: opening reload balance ---- */
 {
   const _sh=shiftDlg;
@@ -7431,6 +7519,193 @@ function renderPayoutBox(){
   };
 }
 {const _r9=renderAllAdmin;renderAllAdmin=function(){_r9.apply(this,arguments);renderPayoutBox()}}
+
+/* ===================================================================
+   RELOAD PACKAGES (Dialog / Airtel / Hutch) - added 16 Dec 2026
+   Catalogue sources (checked 16 Dec 2026): dialog.lk prepaid data /
+   Fun Blaster / 5G pages + TRC Dialog tariff approvals (PER/25/01-08,
+   PER/24/01-02-07, ST/26/02-04); airtel.lk prepaid Freedom FAQ +
+   worry-free page (Sep 2026) + TRC/D/PER/25/04 (New Youth) + last
+   detailed Freedom listing (2024, flagged verify-in-app);
+   hutch.lk any-net/levelup/cliq/unlimited/work-from-home/gaurawa/
+   one-load pages + TRC Hutch approvals (ST/26/02-03-05-07-08,
+   PER/25/01-04, PER/20/01, PER/21/01-03).
+   Daily update: POS fetches packages.json (same origin) at most once
+   per day; Poppy refreshes that file when operators change packages.
+   Admin edits/additions/deletions are kept in S.reloadPkgs and applied
+   on top of the fetched catalogue, so they survive catalogue updates.
+   =================================================================== */
+const RP_SEED={"version":"2026-12-16.1","date":"2026-12-16","operators":{"Dialog":[{"name":"159 Data Plan","cat":"Data","price":159,"data":"1.5GB anytime","voice":"","sms":"","days":14,"act":"#678# / MyDialog / reload","note":""},{"name":"265 Anytime Plan","cat":"Data","price":265,"data":"2.5GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"385 Anytime Plan","cat":"Data","price":385,"data":"4GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"515 Anytime Plan","cat":"Data","price":515,"data":"6GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"715 Anytime Data Plan","cat":"Data","price":715,"data":"10GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog","note":""},{"name":"915 Anytime Plan","cat":"Data","price":915,"data":"12GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"1020 Anytime Data Plan","cat":"Data","price":1020,"data":"15GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog","note":""},{"name":"1145 Anytime Plan","cat":"Data","price":1145,"data":"16GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"1225 Anytime Data Plan","cat":"Data","price":1225,"data":"20GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog","note":""},{"name":"1545 Anytime Plan","cat":"Data","price":1545,"data":"25GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"1995 Anytime Plan","cat":"Data","price":1995,"data":"40GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"2495 Anytime Plan","cat":"Data","price":2495,"data":"60GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"2795 Anytime Ultra Plan","cat":"Data","price":2795,"data":"100GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"3795 Anytime Ultra Plan","cat":"Data","price":3795,"data":"200GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"3995 Anytime Plan","cat":"Data","price":3995,"data":"125GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog","note":""},{"name":"5495 Anytime Ultra Plan","cat":"Data","price":5495,"data":"300GB anytime","voice":"","sms":"","days":30,"act":"Exact reload / #678#","note":""},{"name":"99 Data Add-on","cat":"Data","price":99,"data":"1GB anytime","voice":"","sms":"","days":14,"act":"#678# / MyDialog","note":"Add-on"},{"name":"Weekly Anynet Voice Plan 97","cat":"Voice","price":97,"data":"","voice":"125 any-net min","sms":"125 any-net","days":7,"act":"#678# / MyDialog","note":""},{"name":"98 Voice Add-on","cat":"Voice","price":98,"data":"","voice":"150 any-net min","sms":"150 any-net","days":14,"act":"#678# / MyDialog","note":"Add-on"},{"name":"167 Unlimited Anynet Voice Add-on","cat":"Voice","price":167,"data":"","voice":"Unlimited any-net","sms":"","days":7,"act":"#678# / MyDialog","note":"Add-on"},{"name":"Call Blaster 298","cat":"Voice","price":298,"data":"","voice":"400 any-net min","sms":"400 any-net","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"Onnet Voice Plan 508","cat":"Voice","price":508,"data":"","voice":"Unlimited Dialog-to-Dialog","sms":"1000 on-net","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"548 Unlimited Anynet Voice Add-on","cat":"Voice","price":548,"data":"","voice":"Unlimited any-net","sms":"","days":28,"act":"#678# / MyDialog","note":"Add-on"},{"name":"Unlimited Call Blaster 667","cat":"Voice","price":667,"data":"","voice":"Unlimited any-net","sms":"","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"555 Data-led Bundled Plan","cat":"Combo","price":555,"data":"5GB anytime","voice":"500 any-net min","sms":"500 any-net","days":28,"act":"#678# / MyDialog / reload","note":""},{"name":"Triple Blaster 698","cat":"Combo","price":698,"data":"3GB anytime","voice":"1500 on-net min","sms":"1500 on-net","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"Triple Blaster 877","cat":"Combo","price":877,"data":"5GB anytime","voice":"2000 any-net min","sms":"2000 any-net","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"1495 Ultimate Bundle","cat":"Combo","price":1495,"data":"25GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"MyDialog / reload","note":""},{"name":"1895 Ultra Bundle","cat":"Combo","price":1895,"data":"40GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"MyDialog / reload","note":""},{"name":"2595 Ultra Bundle","cat":"Combo","price":2595,"data":"75GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"MyDialog / reload","note":""},{"name":"2995 Ultra Bundle","cat":"Combo","price":2995,"data":"100GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"MyDialog / reload","note":""},{"name":"3999 Anytime Bundle","cat":"Combo","price":3999,"data":"200GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"MyDialog / reload","note":""},{"name":"Fun Blaster 197","cat":"Social","price":197,"data":"Unlimited FB/WhatsApp/YouTube/Instagram + 250MB anytime","voice":"","sms":"","days":7,"act":"#678# / MyDialog","note":"SD 360p"},{"name":"Fun Blaster 247","cat":"Social","price":247,"data":"Unlimited YouTube/FB/WhatsApp/Instagram + 1GB anytime","voice":"","sms":"","days":7,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"TikTok Plan 277","cat":"Social","price":277,"data":"10GB TikTok","voice":"","sms":"","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"TikTok Plan 297","cat":"Social","price":297,"data":"Unlimited TikTok","voice":"","sms":"","days":7,"act":"#678# / MyDialog / reload","note":""},{"name":"Video Blaster 336","cat":"Social","price":336,"data":"Unlimited YouTube + 3.5GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Fun Blaster 348","cat":"Social","price":348,"data":"20GB FB/WhatsApp/IMO/Viber/Instagram","voice":"","sms":"","days":30,"act":"#678# / MyDialog","note":""},{"name":"Fun Blaster 488","cat":"Social","price":488,"data":"20GB FB/WhatsApp/IMO/Viber/Instagram + 2GB anytime","voice":"","sms":"","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"Fun Blaster 547","cat":"Social","price":547,"data":"Unlimited FB/WhatsApp/YouTube + 3GB anytime","voice":"","sms":"","days":30,"act":"#678#","note":"SD 360p"},{"name":"Fun Blaster 797","cat":"Social","price":797,"data":"Unlimited FB/WhatsApp/YouTube/Instagram + 4GB anytime","voice":"100 any-net min","sms":"","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"TikTok Plan 997","cat":"Social","price":997,"data":"Unlimited TikTok","voice":"","sms":"","days":30,"act":"#678# / MyDialog / reload","note":""},{"name":"Unlimited Blaster 399","cat":"Combo","price":399,"data":"Unlimited FB/WhatsApp/YouTube/Instagram/IMO/Viber + 3GB anytime","voice":"Unlimited any-net","sms":"250 any-net","days":7,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Unlimited Blaster 988","cat":"Combo","price":988,"data":"Unlimited FB/WhatsApp/YouTube + 4GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":28,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Unlimited Blaster 999","cat":"Combo","price":999,"data":"Unlimited FB/WhatsApp/YouTube + 0.5GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Unlimited Blaster 1188","cat":"Combo","price":1188,"data":"Unlimited FB/WhatsApp/YouTube/Instagram/IMO/Viber + 12GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":28,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Unlimited Blaster 1249","cat":"Combo","price":1249,"data":"Unlimited FB/WhatsApp/YouTube + 5GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"All-in-One Bundled Plan 1299","cat":"Combo","price":1299,"data":"Unlimited FB/WhatsApp/YouTube + 15GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"Unlimited Blaster 1599","cat":"Combo","price":1599,"data":"Unlimited FB/WhatsApp/YouTube/Instagram/IMO/Viber + 15GB anytime","voice":"Unlimited any-net","sms":"1000 any-net","days":30,"act":"#678# / MyDialog / reload","note":"SD 360p"},{"name":"All Unlimited 1Mbps 1 Day","cat":"Unlimited","price":240,"data":"Unlimited anytime at 1Mbps","voice":"","sms":"","days":1,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 1Mbps 3 Days","cat":"Unlimited","price":420,"data":"Unlimited anytime at 1Mbps","voice":"","sms":"","days":3,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 1Mbps 7 Days","cat":"Unlimited","price":600,"data":"Unlimited anytime at 1Mbps","voice":"","sms":"","days":7,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 1Mbps 30 Days","cat":"Unlimited","price":1560,"data":"Unlimited anytime at 1Mbps","voice":"","sms":"","days":30,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 2Mbps 1 Day","cat":"Unlimited","price":430,"data":"Unlimited anytime at 2Mbps","voice":"","sms":"","days":1,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 2Mbps 3 Days","cat":"Unlimited","price":720,"data":"Unlimited anytime at 2Mbps","voice":"","sms":"","days":3,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 2Mbps 7 Days","cat":"Unlimited","price":1080,"data":"Unlimited anytime at 2Mbps","voice":"","sms":"","days":7,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 2Mbps 30 Days","cat":"Unlimited","price":2750,"data":"Unlimited anytime at 2Mbps","voice":"","sms":"","days":30,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 4Mbps 1 Day","cat":"Unlimited","price":790,"data":"Unlimited anytime at 4Mbps","voice":"","sms":"","days":1,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 4Mbps 3 Days","cat":"Unlimited","price":1380,"data":"Unlimited anytime at 4Mbps","voice":"","sms":"","days":3,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 4Mbps 7 Days","cat":"Unlimited","price":1980,"data":"Unlimited anytime at 4Mbps","voice":"","sms":"","days":7,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"},{"name":"All Unlimited 4Mbps 30 Days","cat":"Unlimited","price":5150,"data":"Unlimited anytime at 4Mbps","voice":"","sms":"","days":30,"act":"#678#","note":"Price excluding tax; Torrent/Telegram 512kbps"}],"Airtel":[{"name":"Freedom 99","cat":"Combo","price":99,"data":"1GB","voice":"25 off-net min","sms":"1000 on-net + 50 local","days":30,"act":"*550# / My Airtel App","note":"Freedom: SIM activated on/before 29 Aug 2024; verify in app"},{"name":"Freedom 133","cat":"Combo","price":133,"data":"100MB","voice":"Unlimited on-net + 50 off-net min","sms":"1000 on-net + 50 local","days":30,"act":"*550# / My Airtel App","note":"Freedom eligibility; verify in app"},{"name":"Freedom 168","cat":"Voice","price":168,"data":"","voice":"300 any-net min","sms":"300","days":30,"act":"*550# / My Airtel App","note":"Freedom eligibility; verify in app"},{"name":"Freedom Weekly 174","cat":"Combo","price":174,"data":"1GB/day (7GB)","voice":"Unlimited on-net + 50 off-net min","sms":"1000 on-net + 50 local","days":7,"act":"*550# / My Airtel App","note":"Freedom eligibility; verify in app"},{"name":"Freedom Weekly 245","cat":"Combo","price":245,"data":"1GB/day (7GB) + unlimited social SD","voice":"Unlimited any-net","sms":"1000 on-net + 50 local","days":7,"act":"*550# / My Airtel App","note":"Freedom eligibility"},{"name":"Freedom 529","cat":"Combo","price":529,"data":"1GB/day (30GB)","voice":"Unlimited on-net + 200 off-net min","sms":"1000 on-net + 50 local","days":30,"act":"*550# / My Airtel App reload","note":"Freedom eligibility"},{"name":"Freedom 769","cat":"Combo","price":769,"data":"1GB/day (30GB) + unlimited FB/YouTube/WhatsApp/Messenger","voice":"Unlimited any-net","sms":"1000 on-net + 50 local","days":30,"act":"*550# / My Airtel App reload","note":"Freedom eligibility; verify data in app"},{"name":"Freedom Plus 909","cat":"Combo","price":909,"data":"1GB/day (30GB) + unlimited social SD (9 apps)","voice":"Unlimited any-net","sms":"1000 on-net + 50 local","days":30,"act":"Reload / *550# / My Airtel App","note":"Freedom eligibility"},{"name":"Freedom HD 1630","cat":"Combo","price":1630,"data":"1GB/day (30GB) + unlimited social HD","voice":"Unlimited any-net","sms":"1000 on-net + 50 local","days":30,"act":"*550# / My Airtel App","note":"Freedom eligibility; verify in app"},{"name":"New Youth 1188","cat":"Combo","price":1188,"data":"12GB anytime + unlimited social SD","voice":"Unlimited any-net","sms":"1000 any-net","days":28,"act":"Reload / My Airtel App","note":"New Youth (new SIMs)"},{"name":"New Youth 988","cat":"Combo","price":988,"data":"4GB anytime + unlimited social SD","voice":"Unlimited any-net","sms":"1000 any-net","days":28,"act":"Reload / My Airtel App","note":"New Youth (new SIMs)"},{"name":"New Youth 399","cat":"Combo","price":399,"data":"3GB anytime + unlimited social SD","voice":"Unlimited any-net","sms":"250 any-net","days":7,"act":"Reload / My Airtel App","note":"New Youth (new SIMs)"},{"name":"Social Media Plan 498","cat":"Social","price":498,"data":"Unlimited FB/WhatsApp/YouTube SD","voice":"","sms":"","days":28,"act":"Reload / My Airtel App","note":"New Youth (new SIMs)"},{"name":"Social Media Plan 148","cat":"Social","price":148,"data":"Social app data (FB/WhatsApp/IMO/Viber)","voice":"","sms":"","days":7,"act":"Reload / My Airtel App","note":"Verify apps in app"},{"name":"Social Media Plan 109","cat":"Social","price":109,"data":"Unlimited social SD","voice":"","sms":"","days":7,"act":"Reload / My Airtel App","note":"Verify apps in app"},{"name":"First Time Reload Pack A 101","cat":"Combo","price":101,"data":"1GB anytime","voice":"25 any-net min","sms":"200 any-net","days":30,"act":"Reload / My Airtel App","note":"First-time reload only"},{"name":"First Time Reload Pack B 108","cat":"Combo","price":108,"data":"10GB FB/WhatsApp + 1GB anytime","voice":"","sms":"","days":30,"act":"Reload / My Airtel App","note":"First-time reload only"},{"name":"Unlimited Calls 548","cat":"Voice","price":548,"data":"","voice":"Unlimited any-net","sms":"","days":28,"act":"Reload / My Airtel App","note":"New Youth"},{"name":"Unlimited Calls 167","cat":"Voice","price":167,"data":"","voice":"Unlimited any-net","sms":"","days":7,"act":"Reload / My Airtel App","note":"New Youth"},{"name":"Voice Add-on 98","cat":"Voice","price":98,"data":"","voice":"150 any-net min","sms":"150 any-net","days":14,"act":"My Airtel App","note":"Add-on"},{"name":"Data Add-on 99","cat":"Data","price":99,"data":"1GB anytime","voice":"","sms":"","days":14,"act":"My Airtel App","note":"Add-on"},{"name":"Data Top-Up 79","cat":"Data","price":79,"data":"750MB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 89","cat":"Data","price":89,"data":"1GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 119","cat":"Data","price":119,"data":"1.4GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 255","cat":"Data","price":255,"data":"4GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 305","cat":"Data","price":305,"data":"5GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 409","cat":"Data","price":409,"data":"7GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Data Top-Up 1225","cat":"Data","price":1225,"data":"20GB","voice":"","sms":"","days":0,"act":"My Airtel App","note":"No expiry; verify in app"},{"name":"Social Pack 135","cat":"Social","price":135,"data":"Unlimited FB/Messenger/WhatsApp/YouTube SD","voice":"","sms":"","days":7,"act":"My Airtel App","note":"Verify in app"},{"name":"Social Pack 199","cat":"Social","price":199,"data":"15GB FB/Messenger/IMO/Telegram/Viber/WhatsApp","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Social Pack 260","cat":"Social","price":260,"data":"Unlimited YouTube + 600MB anytime","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Social Pack 389","cat":"Social","price":389,"data":"Unlimited FB/Messenger/WhatsApp/YouTube SD","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Unlimited 1Mbps 1883","cat":"Unlimited","price":1883,"data":"Unlimited data at 1Mbps","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Unlimited 2Mbps 3357","cat":"Unlimited","price":3357,"data":"Unlimited data at 2Mbps","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Unlimited 4Mbps 6388","cat":"Unlimited","price":6388,"data":"Unlimited data at 4Mbps","voice":"","sms":"","days":30,"act":"My Airtel App","note":"Verify in app"},{"name":"Work & Learn 85","cat":"Data","price":85,"data":"7GB Teams/Zoom/Office 365","voice":"","sms":"","days":7,"act":"My Airtel App / reload","note":"Verify in app"},{"name":"Work & Learn Unlimited 145","cat":"Data","price":145,"data":"Unlimited Teams/Zoom/Office 365/Google Classroom","voice":"","sms":"","days":7,"act":"My Airtel App / reload","note":"Verify in app"},{"name":"Social Weekly 128","cat":"Social","price":128,"data":"Unlimited WhatsApp/FB/YouTube/Messenger","voice":"","sms":"","days":7,"act":"My Airtel App / reload","note":"Verify in app"}],"Hutch":[{"name":"Anytime Data 79","cat":"Data","price":79,"data":"1GB","voice":"","sms":"","days":7,"act":"Reload / Hutch App","note":""},{"name":"Anytime Data 119","cat":"Data","price":119,"data":"1.5GB","voice":"","sms":"","days":7,"act":"Reload / Hutch App","note":""},{"name":"Anytime Data 159","cat":"Data","price":159,"data":"2GB","voice":"","sms":"","days":14,"act":"Reload / Hutch App","note":""},{"name":"Anytime Data 285","cat":"Data","price":285,"data":"4GB","voice":"","sms":"","days":30,"act":"Reload / Hutch App","note":""},{"name":"Anytime Data 405","cat":"Data","price":405,"data":"5.5GB","voice":"","sms":"","days":30,"act":"Reload / Hutch App","note":""},{"name":"Any-Net Combo 98","cat":"Combo","price":98,"data":"0.25GB","voice":"Unlimited on-net + 100 off-net min","sms":"100","days":7,"act":"Reload / Hutch App","note":""},{"name":"Any-Net Combo 298","cat":"Combo","price":298,"data":"1GB","voice":"Unlimited Hutch-to-Hutch + 400 any-net min","sms":"400","days":30,"act":"Reload / *141*2# / Hutch App","note":""},{"name":"Unlimited Calling & Data Quota 329","cat":"Combo","price":329,"data":"5GB","voice":"Unlimited any-net","sms":"125","days":7,"act":"Reload / Hutch App","note":""},{"name":"Unlimited Calling & Data Quota 999","cat":"Combo","price":999,"data":"25GB","voice":"Unlimited any-net","sms":"500","days":30,"act":"Reload / Hutch App","note":""},{"name":"Any Net Plan 237","cat":"Voice","price":237,"data":"","voice":"300 any-net min + unlimited on-net","sms":"300","days":30,"act":"Reload / *141*2# / Hutch App","note":""},{"name":"Hutch Big Talk 10","cat":"Voice","price":10,"data":"","voice":"Unlimited on-net","sms":"Unlimited on-net","days":1,"act":"USSD / Hutch App","note":""},{"name":"Hutch Super 90","cat":"Combo","price":90,"data":"350MB","voice":"200 on-net + 50 any-net min","sms":"250 any-net","days":7,"act":"Reload / USSD / Hutch App","note":""},{"name":"Hutch Super 260","cat":"Combo","price":260,"data":"500MB","voice":"750 on-net + 250 any-net min","sms":"1000","days":30,"act":"Reload / Hutch App","note":""},{"name":"Hutch Super 340","cat":"Combo","price":340,"data":"1.5GB","voice":"750 on-net + 250 any-net min","sms":"1000","days":30,"act":"Reload / Hutch App","note":""},{"name":"Hutch Super 495","cat":"Combo","price":495,"data":"3.5GB","voice":"750 on-net + 250 any-net min","sms":"1000","days":30,"act":"Reload / Hutch App","note":""},{"name":"Nonstop 5-App 149","cat":"Social","price":149,"data":"1GB anytime + non-stop YouTube/FB/Messenger/WhatsApp/Instagram","voice":"","sms":"20","days":7,"act":"Reload / *131# / Hutch App","note":"App FUP 5GB"},{"name":"Nonstop 5-App 499","cat":"Social","price":499,"data":"3GB anytime + non-stop YouTube/FB/Messenger/WhatsApp/Instagram","voice":"","sms":"50","days":30,"act":"Reload / *131# / Hutch App","note":"App FUP 15GB"},{"name":"Level-up 11-App 209","cat":"Social","price":209,"data":"1GB anytime + non-stop 11 apps","voice":"","sms":"20","days":7,"act":"Reload / *131# / Hutch App","note":"App FUP 7GB"},{"name":"Level-up 11-App 699","cat":"Social","price":699,"data":"3GB anytime + non-stop 11 apps","voice":"","sms":"50","days":30,"act":"Reload / *131# / Hutch App","note":"App FUP 20GB"},{"name":"Level-up Combo 299","cat":"Combo","price":299,"data":"7GB anytime + non-stop 11 apps","voice":"Unlimited any-net","sms":"200","days":7,"act":"Reload / *131# / Hutch App","note":"App FUP 7GB"},{"name":"Level-up Combo 998","cat":"Combo","price":998,"data":"30GB anytime + non-stop 11 apps","voice":"Unlimited any-net","sms":"500","days":30,"act":"Reload / *131# / Hutch App","note":"App FUP 20GB"},{"name":"cliQ 4G 199","cat":"Unlimited","price":199,"data":"Non-stop data, FUP 5GB","voice":"","sms":"","days":2,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 341","cat":"Unlimited","price":341,"data":"Non-stop data, FUP 7.5GB","voice":"","sms":"","days":4,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 665","cat":"Unlimited","price":665,"data":"Non-stop data, FUP 15GB","voice":"","sms":"","days":7,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 765","cat":"Unlimited","price":765,"data":"Non-stop data, FUP 15GB","voice":"","sms":"","days":10,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 935","cat":"Unlimited","price":935,"data":"Non-stop data, FUP 20GB","voice":"","sms":"","days":15,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 1669","cat":"Unlimited","price":1669,"data":"Non-stop data, FUP 35GB","voice":"","sms":"","days":30,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 2669","cat":"Unlimited","price":2669,"data":"Non-stop data, FUP 120GB","voice":"","sms":"","days":60,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"cliQ 4G 3499","cat":"Unlimited","price":3499,"data":"Non-stop data, FUP 180GB","voice":"","sms":"","days":90,"act":"cliQ app","note":"Up to 10Mbps, then 1Mbps"},{"name":"Unlimited Night 62","cat":"Unlimited","price":62,"data":"Unlimited night data (12am-7am)","voice":"","sms":"","days":1,"act":"Reload / *131# / Hutch App","note":""},{"name":"Unlimited Night 117","cat":"Unlimited","price":117,"data":"Unlimited night data (12am-7am)","voice":"","sms":"","days":3,"act":"Reload / *131# / Hutch App","note":""},{"name":"Unlimited Night 236","cat":"Unlimited","price":236,"data":"Unlimited night data (12am-7am)","voice":"","sms":"","days":7,"act":"Reload / *131# / Hutch App","note":""},{"name":"Learn & Work Plan 1 - 494","cat":"Data","price":494,"data":"30GB work/learn apps + WhatsApp + 1GB","voice":"","sms":"","days":30,"act":"Reload / Hutch App","note":""},{"name":"Learn & Work Plan 2 - 794","cat":"Data","price":794,"data":"Unlimited work/learn apps + WhatsApp + 1GB","voice":"","sms":"","days":30,"act":"Reload / Hutch App","note":"Max 2Mbps"},{"name":"Learn & Work Plan 3 - 994","cat":"Data","price":994,"data":"Unlimited work/learn apps + WhatsApp + YouTube + 1GB","voice":"","sms":"","days":30,"act":"Reload / Hutch App","note":"Max 2Mbps"},{"name":"Gaurawa Plan 1 - 342","cat":"Combo","price":342,"data":"5GB","voice":"Unlimited any-net","sms":"300","days":30,"act":"Reload / *393# / Hutch App","note":"Eligible customers only"},{"name":"Gaurawa Plan 2 - 549","cat":"Combo","price":549,"data":"15GB","voice":"Unlimited any-net","sms":"1000","days":30,"act":"Reload / *393# / Hutch App","note":"Eligible customers only"},{"name":"Gaurawa Plan 3 - 779","cat":"Combo","price":779,"data":"30GB","voice":"Unlimited any-net","sms":"1000","days":30,"act":"Reload / *393# / Hutch App","note":"Eligible customers only"},{"name":"ONELOAD Plan 1 - 996","cat":"Long validity","price":996,"data":"","voice":"500 any-net min/month","sms":"100/month","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"},{"name":"ONELOAD Plan 2 - 2999","cat":"Long validity","price":2999,"data":"10GB/month + unlimited WhatsApp","voice":"500 any-net min/month","sms":"200/month","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"},{"name":"ONELOAD Plan 3 - 10999","cat":"Long validity","price":10999,"data":"50GB/month","voice":"","sms":"","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"},{"name":"ONELOAD Plan 4 - 11999","cat":"Long validity","price":11999,"data":"35GB/month + non-stop 15 apps","voice":"Unlimited any-net","sms":"500/month","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"},{"name":"ONELOAD Plan 5 - 19999","cat":"Long validity","price":19999,"data":"Non-stop data, FUP 100GB/month","voice":"Unlimited any-net","sms":"500/month","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"},{"name":"ONELOAD Plan 6 - 49999","cat":"Long validity","price":49999,"data":"Non-stop data, FUP 250GB/month","voice":"","sms":"","days":360,"act":"Reload / *131# / Hutch App","note":"Benefits renew monthly"}]}};
+const RP_NETS=["Dialog","Airtel","Hutch"];
+function rpKey(net,name){return net+"|"+String(name||"").trim().toLowerCase()}
+function rpStore(){if(!S.reloadPkgs||typeof S.reloadPkgs!=="object")S.reloadPkgs={over:{},added:[],deleted:[]};const r=S.reloadPkgs;r.over=r.over||{};r.added=Array.isArray(r.added)?r.added:[];r.deleted=Array.isArray(r.deleted)?r.deleted:[];return r}
+function rpCatalogue(){return (S.rpCatalogue&&S.rpCatalogue.operators)?S.rpCatalogue:RP_SEED}
+function rpAll(net){
+  const cat=rpCatalogue(),st=rpStore(),out=[],seen=new Set();
+  ((cat.operators&&cat.operators[net])||[]).forEach(p=>{
+    const k=rpKey(net,p.name);seen.add(k);
+    if(st.deleted.includes(k))return;
+    out.push(st.over[k]?{...p,...st.over[k],net}: {...p,net});
+  });
+  Object.keys(st.over).forEach(k=>{
+    if(seen.has(k)||st.deleted.includes(k))return;
+    const o=st.over[k];if(o&&o.net===net)out.push({...o,net});
+  });
+  st.added.forEach(p=>{if(p.net===net&&!st.deleted.includes(rpKey(net,p.name)))out.push({...p})});
+  return out.sort((a,b)=>(a.price||0)-(b.price||0));
+}
+function rpFilter(list,q,cat){
+  q=String(q||"").trim().toLowerCase();
+  return list.filter(p=>(!cat||cat==="All"||p.cat===cat)&&(!q||[p.name,p.cat,p.data,p.voice,p.sms,p.price].join(" ").toLowerCase().includes(q)));
+}
+function rpMeta(p){
+  const bits=[];
+  if(p.data)bits.push(p.data);
+  if(p.voice)bits.push(p.voice);
+  if(p.sms)bits.push(p.sms+" SMS");
+  bits.push(p.days? p.days+" "+_t("days","நாட்கள்") : _t("No expiry","காலாவதி இல்லை"));
+  if(p.act)bits.push(p.act);
+  if(p.note)bits.push(p.note);
+  return bits.join(" · ");
+}
+async function rpFetch(force){
+  const today=new Date().toISOString().slice(0,10);
+  if(!force&&S.rpFetchDay===today)return false;
+  try{
+    const r=await fetch("packages.json?v="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("http "+r.status);
+    const j=await r.json();
+    if(!j||!j.operators)throw new Error("bad catalogue");
+    S.rpCatalogue=j;S.rpFetchDay=today;save();
+    return true;
+  }catch(e){S.rpFetchDay=today;try{save()}catch(_){} return false}
+}
+function rpAddToBill(net,p){
+  if(!hasPerm("sales"))return toast(_t("No sales permission","விற்பனை அனுமதி இல்லை"));
+  const price=Math.round((parseFloat(p.price)||0)*100),s=refund?-1:1;
+  if(price<=0)return toast(_t("Invalid package price","தவறான தொகுப்பு விலை"));
+  if(!invoiceMode&&s>0&&getReloadBalance(net)<price*qty){
+    return reloadLowBalanceDlg({n:"Mobile reload"},net,price*qty,()=>rpAddToBill(net,p));
+  }
+  const name=net+" - "+p.name;
+  const k=items.find(x=>x.isReload&&x.reloadNet===net&&x.n===name&&x.p===price&&x.s===s);
+  if(k)k.q+=qty;
+  else{
+    const d=S.depts.find(isReloadDept);
+    items.push({n:name,b:"",ta:"",p:price,cost:0,v:d?d.v:0,q:qty,s,d:d?d.n:"Mobile reload",isReload:true,reloadNet:net,pkgName:p.name});
+  }
+  buf="";qty=1;sel=items.length-1;draw();
+  toast(name+" · "+money(price));
+  if(dlg.open)dlg.close();
+  $("lines").scrollTop=$("lines").scrollHeight;
+}
+function rpDlg(deptIdx,net){
+  rpFetch(false);
+  let curNet=RP_NETS.includes(net)?net:"Dialog";
+  const cats=()=>["All",...new Set(rpAll(curNet).map(p=>p.cat).filter(Boolean))];
+  showDlg(`<h3>${_t("Reload Packages","ரீலோட் தொகுப்புகள்")}</h3>
+    <div class="row" id="rpTabs">${RP_NETS.map(n=>`<button type="button" data-net="${n}">${n}<br><small class="muted">${_t("Bal","இருப்பு")}: ${money(getReloadBalance(n))}</small></button>`).join("")}</div>
+    <div class="row"><input id="rpQ" class="grow" autocomplete="off" placeholder="${_t("Search package, data, price...","தொகுப்பு, தரவு, விலை தேடவும்...")}">
+    <select id="rpCat" class="fit"></select></div>
+    <div id="rpList" style="max-height:52vh;overflow:auto;margin-top:8px"></div>
+    <div class="hint">${_t("Packages updated","தொகுப்புகள் புதுப்பிக்கப்பட்டது")}: ${esc(rpCatalogue().date||"")}</div>
+    <div class="row"><button type="button" id="rpCustom">${_t("Custom amount reload","விருப்பத் தொகை ரீலோட்")}</button><button type="button" onclick="dlg.close()">${_t("Close","மூடவும்")}</button></div>`,"min(760px,96vw)");
+  const render=()=>{
+    dlg.querySelectorAll("[data-net]").forEach(b=>b.classList.toggle("primary",b.dataset.net===curNet));
+    const cs=cats(),sel=$("rpCat"),prev=sel.value;
+    sel.innerHTML=cs.map(c=>`<option value="${esc(c)}">${c==="All"?_t("All types","அனைத்து வகைகளும்"):esc(c)}</option>`).join("");
+    if(cs.includes(prev))sel.value=prev;
+    const list=rpFilter(rpAll(curNet),$("rpQ").value,sel.value);
+    $("rpList").innerHTML=list.length?list.map((p,i)=>`<button type="button" data-rp="${i}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px">
+      <b>${esc(p.name)}</b> · <b>${money(Math.round(p.price*100))}</b><br><small class="muted">${esc(p.cat||"")} · ${esc(rpMeta(p))}</small></button>`).join("")
+      :`<div class="hint">${_t("No packages found","தொகுப்புகள் இல்லை")}</div>`;
+    $("rpList").querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>rpAddToBill(curNet,list[+b.dataset.rp]));
+  };
+  dlg.querySelectorAll("[data-net]").forEach(b=>b.onclick=()=>{curNet=b.dataset.net;$("rpCat").value="All";render()});
+  $("rpQ").oninput=render;$("rpCat").onchange=render;
+  $("rpCustom").onclick=()=>{dlg.close();deptAmountDlg(deptIdx,RP_NETS.includes(net)?net:undefined)};
+  render();setTimeout(()=>$("rpQ").focus(),60);
+}
+{const _ds=deptSale;deptSale=function(i,sub){
+  const d=S.depts[i];
+  const typed=bufP()||(/^\d{1,7}$/.test(($("scan").value||"").trim())?1:0);
+  if(d&&isReloadDept(d)&&!typed)return rpDlg(i,sub);
+  return _ds.apply(this,arguments);
+}}
+function rpEditDlg(net,p,isNew){
+  const v=p||{name:"",cat:"Data",price:"",data:"",voice:"",sms:"",days:30,act:"",note:""};
+  showDlg(`<h3>${isNew?_t("Add Package","தொகுப்பைச் சேர்"):_t("Edit Package","தொகுப்பைத் திருத்து")} · ${esc(net)}</h3>
+    <div class="formgrid">
+      <div><label>${_t("Package name","தொகுப்பின் பெயர்")}</label><input id="rpName" value="${esc(v.name)}"></div>
+      <div><label>${_t("Type","வகை")}</label><input id="rpCatIn" value="${esc(v.cat||"")}"></div>
+      <div><label>${_t("Price (Rs.)","விலை (ரூ.)")}</label><input id="rpPrice" type="number" step="0.01" value="${esc(v.price)}"></div>
+      <div><label>${_t("Validity (days, 0 = no expiry)","செல்லுபடியாகும் காலம் (நாட்கள், 0 = காலாவதி இல்லை)")}</label><input id="rpDays" type="number" value="${esc(v.days)}"></div>
+      <div><label>${_t("Data","தரவு")}</label><input id="rpData" value="${esc(v.data||"")}"></div>
+      <div><label>${_t("Voice","அழைப்பு")}</label><input id="rpVoice" value="${esc(v.voice||"")}"></div>
+      <div><label>SMS</label><input id="rpSms" value="${esc(v.sms||"")}"></div>
+      <div><label>${_t("Activation","செயல்படுத்துதல்")}</label><input id="rpAct" value="${esc(v.act||"")}"></div>
+      <div><label>${_t("Note","குறிப்பு")}</label><input id="rpNote" value="${esc(v.note||"")}"></div>
+    </div>
+    <div class="row"><button type="button" onclick="dlg.close()">${_t("Cancel","ரத்து செய்")}</button>
+    <button type="button" class="go" id="rpSave">${_t("Save","சேமி")}</button></div>`,"min(680px,96vw)");
+  $("rpSave").onclick=()=>{
+    if(!cur||cur.role!=="admin")return toast(_t("Admin permission required","நிர்வாக அனுமதி தேவை"));
+    const np={net,name:$("rpName").value.trim(),cat:$("rpCatIn").value.trim()||"Data",
+      price:parseFloat($("rpPrice").value)||0,data:$("rpData").value.trim(),voice:$("rpVoice").value.trim(),
+      sms:$("rpSms").value.trim(),days:parseInt($("rpDays").value)||0,act:$("rpAct").value.trim(),note:$("rpNote").value.trim()};
+    if(!np.name||np.price<=0)return toast(_t("Enter package name and price","தொகுப்பின் பெயரையும் விலையையும் உள்ளிடவும்"));
+    const st=rpStore();
+    if(isNew){st.added.push(np)}
+    else{
+      const oldK=rpKey(net,v.name),newK=rpKey(net,np.name);
+      const ai=st.added.findIndex(x=>rpKey(x.net,x.name)===oldK);
+      if(ai>=0)st.added[ai]=np;else st.over[newK]=np;
+      st.deleted=st.deleted.filter(k=>k!==newK);
+    }
+    save();dlg.close();toast(_t("Saved","சேமிக்கப்பட்டது"));renderRpAdmin();
+  };
+}
+function renderRpAdmin(){
+  const box=$("reloadPkgBox");if(!box)return;
+  const net=box.dataset.net||"Dialog";
+  const list=rpAll(net);
+  box.innerHTML=`<div class="hint">${_t("Packages updated","தொகுப்புகள் புதுப்பிக்கப்பட்டது")}: <b>${esc(rpCatalogue().date||"")}</b> · ${_t("Your edits are kept when packages update automatically.","தொகுப்புகள் தானாகப் புதுப்பிக்கப்படும்போது உங்கள் திருத்தங்கள் பாதுகாக்கப்படும்.")}</div>
+    <div class="row">${RP_NETS.map(n=>`<button type="button" class="fit${n===net?" primary":""}" data-rpnet="${n}">${n} (${rpAll(n).length})</button>`).join("")}
+    <input id="rpAdmQ" class="grow" autocomplete="off" placeholder="${_t("Search package...","தொகுப்பைத் தேடவும்...")}">
+    <button type="button" class="fit" id="rpCheck">${_t("Check for package updates","தொகுப்பு புதுப்பிப்புகளைச் சரிபார்")}</button>
+    <button type="button" class="fit gold" id="rpAdd">＋ ${_t("Add package","தொகுப்பைச் சேர்")}</button></div>
+    <div id="rpAdmList" style="max-height:46vh;overflow:auto;margin-top:8px"></div>`;
+  const renderList=()=>{
+    const l=rpFilter(list,$("rpAdmQ").value,"All");
+    $("rpAdmList").innerHTML=`<table class="dr-tbl"><thead><tr><th>${_t("Package","தொகுப்பு")}</th><th>${_t("Price","விலை")}</th><th>${_t("Details","விவரங்கள்")}</th><th></th></tr></thead><tbody>`+
+      l.map(p=>{const idx=list.indexOf(p);return`<tr><td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.cat||"")}</small></td>
+        <td>${money(Math.round(p.price*100))}</td><td><small>${esc(rpMeta(p))}</small></td>
+        <td><div class="row" style="margin:0;flex-wrap:nowrap"><button type="button" class="fit" data-rpedit="${idx}">${_t("Edit","திருத்து")}</button>
+        <button type="button" class="fit" data-rpdel="${idx}">${_t("Delete","நீக்கு")}</button></div></td></tr>`}).join("")+`</tbody></table>`;
+    $("rpAdmList").querySelectorAll("[data-rpedit]").forEach(b=>b.onclick=()=>rpEditDlg(net,list[+b.dataset.rpedit],false));
+    $("rpAdmList").querySelectorAll("[data-rpdel]").forEach(b=>b.onclick=()=>{
+      if(!cur||cur.role!=="admin")return toast(_t("Admin permission required","நிர்வாக அனுமதி தேவை"));
+      const p=list[+b.dataset.rpdel];
+      if(!confirm(_t("Delete this package?","இந்தத் தொகுப்பை நீக்கவா?")+" "+p.name))return;
+      const st=rpStore(),k=rpKey(net,p.name);
+      st.added=st.added.filter(x=>rpKey(x.net,x.name)!==k);
+      delete st.over[k];
+      if(!st.deleted.includes(k))st.deleted.push(k);
+      save();toast(_t("Deleted","நீக்கப்பட்டது"));renderRpAdmin();
+    });
+  };
+  box.querySelectorAll("[data-rpnet]").forEach(b=>b.onclick=()=>{box.dataset.net=b.dataset.rpnet;renderRpAdmin()});
+  $("rpAdmQ").oninput=renderList;
+  $("rpAdd").onclick=()=>rpEditDlg(net,null,true);
+  $("rpCheck").onclick=async()=>{
+    const ok=await rpFetch(true);
+    toast(ok?_t("Packages updated","தொகுப்புகள் புதுப்பிக்கப்பட்டன"):_t("Could not check for updates (offline?)","புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை (இணையம் இல்லையா?)"));
+    renderRpAdmin();
+  };
+  renderList();
+}
+{const _r10=renderAllAdmin;renderAllAdmin=function(){_r10.apply(this,arguments);renderRpAdmin()}}
+setTimeout(()=>rpFetch(false),1500);
 
 // INIT
 housekeeping();
