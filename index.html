@@ -5035,14 +5035,16 @@ const ADM_TITLES={
   audit:["Audit Log","அனைத்து விற்பனை, Refund, Login, விலை மாற்றம் மற்றும் அமைப்பு மாற்றங்களின் பதிவு"]
 };
 function setAdminPage(name){
+  const sec=$("adm_"+name);
+  if(!sec||!ADM_TITLES[name])return;
   document.querySelectorAll("[id^='adm_']").forEach(s=>s.classList.add("hidden"));
-  $("adm_"+name).classList.remove("hidden");
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.apage===name));
+  sec.classList.remove("hidden");
+  document.querySelectorAll(".nav button[data-apage]").forEach(b=>b.classList.toggle("active",b.dataset.apage===name));
   $("admPageTitle").textContent=ADM_TITLES[name][0];
   $("admPageSub").textContent=ADM_TITLES[name][1];
   renderAllAdmin();
 }
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setAdminPage(b.dataset.apage));
+document.querySelectorAll(".nav button[data-apage]").forEach(b=>b.onclick=()=>setAdminPage(b.dataset.apage));
 document.querySelectorAll("[data-ago]").forEach(b=>b.onclick=()=>setAdminPage(b.dataset.ago));
 
 function activeCashiers(){return S.users.filter(u=>u.role!=="admin"&&u.active!==false)}
