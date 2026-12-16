@@ -1627,6 +1627,11 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
       </div>
 
       <div class="panel">
+        <h2>Cloud Sync · Firebase (Admin Only)</h2>
+        <div id="cloudSyncBox"></div>
+      </div>
+
+      <div class="panel">
         <h2>Backup &amp; Restore (JSON)</h2>
         <div class="row">
           <button class="primary fit" id="exportJson">Export JSON Backup</button>
@@ -7708,6 +7713,290 @@ function renderRpAdmin(){
 }
 {const _r10=renderAllAdmin;renderAllAdmin=function(){_r10.apply(this,arguments);renderRpAdmin()}}
 setTimeout(()=>rpFetch(false),1500);
+
+
+/* ===== CLOUD SYNC (Firebase Firestore + Email/Password Auth) =====
+   Optional: POS works fully local/offline until Admin sets this up.
+   State JSON is chunked into shops/{shopId}/state/chunk_N docs (Firestore
+   1 MiB/doc limit) with a shops/{shopId}/state/meta doc written in the
+   same batch. Config + shop ID live in localStorage only, never in S. */
+const CS_CFG_KEY=KEY+"_cloud_cfg",CS_META_KEY=KEY+"_cloud_meta",CS_BAK_KEY=KEY+"_cloud_backup";
+const CS_CHUNK_CHARS=180000; /* worst-case Tamil UTF-8 ~3 bytes/char -> ~540KB/doc */
+let csApp=null,csAuth=null,csDb=null,csUser=null,csUnsub=null,csStatus="off",csErr="",
+    csApplying=false,csPushTimer=null,csPushing=false,csPendingRemote=null,csRetryTimer=null,csLastHash="";
+function csCfg(){try{return JSON.parse(localStorage.getItem(CS_CFG_KEY)||"null")}catch(e){return null}}
+function csSaveCfg(c){try{localStorage.setItem(CS_CFG_KEY,JSON.stringify(c))}catch(e){}}
+function csMeta(){try{return JSON.parse(localStorage.getItem(CS_META_KEY)||"null")||{}}catch(e){return{}}}
+function csSaveMeta(m){try{localStorage.setItem(CS_META_KEY,JSON.stringify(m))}catch(e){}}
+function csDeviceId(){const m=csMeta();if(!m.deviceId){m.deviceId="dev-"+Math.random().toString(36).slice(2,10);csSaveMeta(m)}return m.deviceId}
+function csParseConfig(text){
+  if(!text)return null;
+  const get=k=>{const m=String(text).match(new RegExp("[\"\']?"+k+"[\"\']?\\s*[:=]\\s*[\"\']([^\"\']+)[\"\']"));return m?m[1].trim():""};
+  const c={apiKey:get("apiKey"),authDomain:get("authDomain"),projectId:get("projectId"),appId:get("appId"),
+           storageBucket:get("storageBucket"),messagingSenderId:get("messagingSenderId")};
+  if(!c.apiKey||!c.authDomain||!c.projectId||!c.appId)return null;
+  Object.keys(c).forEach(k=>{if(!c[k])delete c[k]});
+  return c;
+}
+function csChunk(str,size){const out=[];for(let i=0;i<str.length;i+=size)out.push(str.slice(i,i+size));return out.length?out:[""]}
+function csMergeSales(local,remote){
+  const byId=new Map();
+  (Array.isArray(remote)?remote:[]).forEach(s=>{if(s&&s.id!=null)byId.set(String(s.id),s)});
+  (Array.isArray(local)?local:[]).forEach(s=>{if(s&&s.id!=null)byId.set(String(s.id),s)});
+  const noId=(Array.isArray(local)?local:[]).concat(Array.isArray(remote)?remote:[]).filter(s=>!s||s.id==null);
+  return [...byId.values(),...noId].sort((a,b)=>(a.t||0)-(b.t||0));
+}
+function csDecide(localUpdatedAt,lastSyncAt,remoteUpdatedAt,remoteDevice,deviceId){
+  if(!remoteUpdatedAt)return "push";
+  if(remoteDevice&&remoteDevice===deviceId&&remoteUpdatedAt<=(lastSyncAt||0))return "none";
+  if(remoteUpdatedAt>(lastSyncAt||0)&&remoteUpdatedAt>=(localUpdatedAt||0))return "pull";
+  if(remoteUpdatedAt>(lastSyncAt||0)&&(localUpdatedAt||0)>(lastSyncAt||0))return "merge-push";
+  if((localUpdatedAt||0)>(lastSyncAt||0))return "push";
+  return "none";
+}
+function csRulesText(email){
+  const em=(email||"YOUR_EMAIL@example.com").replace(/"/g,"");
+  return 'rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /shops/{shopId}/{document=**} {\n      allow read, write: if request.auth != null\n        && request.auth.token.email == "'+em+'";\n    }\n  }\n}';
+}
+function csSetStatus(st,err){csStatus=st;csErr=err||"";const el=$("csStatus");if(el)el.innerHTML=csStatusHtml()}
+function csStatusHtml(){
+  const m=csMeta();
+  const when=m.lastSyncAt?new Date(m.lastSyncAt).toLocaleString():"";
+  const map={
+    off:_t("Off — this device only","அணைக்கப்பட்டுள்ளது — இந்தச் சாதனம் மட்டும்"),
+    connecting:_t("Connecting…","இணைக்கிறது…"),
+    synced:_t("Synced","ஒத்திசைக்கப்பட்டது")+(when?" · "+esc(when):""),
+    pending:_t("Waiting to sync (offline or bill in progress)","ஒத்திசைவுக்காகக் காத்திருக்கிறது (இணையம் இல்லை அல்லது பில் நடைபெறுகிறது)"),
+    error:_t("Error","பிழை")+(csErr?": "+esc(csErr):"")
+  };
+  return "<b>"+_t("Sync status","ஒத்திசைவு நிலை")+":</b> "+(map[csStatus]||esc(csStatus))
+    +(csUser?" · "+esc(csUser.email||""):"");
+}
+function csLoadSdk(){
+  if(window.firebase&&firebase.firestore&&firebase.auth)return Promise.resolve();
+  const base="https://www.gstatic.com/firebasejs/10.12.2/";
+  const load=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=base+src;s.onload=res;s.onerror=()=>rej(new Error("Firebase load failed (internet needed)"));document.head.appendChild(s)});
+  return load("firebase-app-compat.js").then(()=>load("firebase-auth-compat.js")).then(()=>load("firebase-firestore-compat.js"));
+}
+function csStateJson(){const{salesSplit:_x,...rest}=S;return JSON.stringify(rest)}
+function csHash(str){let h=5381;for(let i=0;i<str.length;i+=97)h=((h<<5)+h+str.charCodeAt(i))|0;return str.length+":"+h}
+async function csPush(force){
+  const cfg=csCfg();if(!cfg||!csDb||!csUser||csApplying)return false;
+  if(!navigator.onLine){csSetStatus("pending");return false}
+  if(csPushing)return false;
+  const json=csStateJson(),hash=csHash(json);
+  if(!force&&hash===csLastHash){const m=csMeta();m.dirty=false;csSaveMeta(m);return true}
+  csPushing=true;csSetStatus("connecting");
+  try{
+    const chunks=csChunk(json,CS_CHUNK_CHARS),now=Date.now();
+    const col=csDb.collection("shops").doc(cfg.shopId).collection("state");
+    const prev=await col.doc("meta").get();
+    const prevChunks=prev.exists?(prev.data().chunks||0):0;
+    const batch=csDb.batch();
+    chunks.forEach((c,i)=>batch.set(col.doc("chunk_"+i),{data:c,updatedAt:now}));
+    for(let i=chunks.length;i<prevChunks;i++)batch.delete(col.doc("chunk_"+i));
+    batch.set(col.doc("meta"),{updatedAt:now,deviceId:csDeviceId(),chunks:chunks.length,bytes:json.length,salesCount:(S.sales||[]).length,app:"Galaxy POS"});
+    await batch.commit();
+    csLastHash=hash;
+    const m=csMeta();m.lastSyncAt=now;m.localUpdatedAt=now;m.dirty=false;csSaveMeta(m);
+    csSetStatus("synced");return true;
+  }catch(e){csSetStatus("error",e&&e.message||String(e));return false}
+  finally{csPushing=false}
+}
+function csSchedulePush(){
+  const cfg=csCfg();if(!cfg)return;
+  const m=csMeta();m.localUpdatedAt=Date.now();m.dirty=true;csSaveMeta(m);
+  if(!csDb||!csUser)return;
+  clearTimeout(csPushTimer);
+  csPushTimer=setTimeout(()=>csPush(false),2500);
+}
+async function csFetchRemote(){
+  const cfg=csCfg();if(!cfg||!csDb)return null;
+  const col=csDb.collection("shops").doc(cfg.shopId).collection("state");
+  const metaSnap=await col.doc("meta").get();
+  if(!metaSnap.exists)return null;
+  const meta=metaSnap.data(),parts=[];
+  for(let i=0;i<(meta.chunks||0);i++){
+    const s=await col.doc("chunk_"+i).get();
+    if(!s.exists)throw new Error("Cloud data incomplete (chunk "+i+" missing)");
+    parts.push(s.data().data||"");
+  }
+  return{meta,state:JSON.parse(parts.join(""))};
+}
+function csNormalize(o){
+  const d=defaults();
+  return{...d,...o,
+    prods:Array.isArray(o.prods)?o.prods.map(p=>({...p,cost:p.cost??0,bt:Array.isArray(p.bt)?p.bt:[]})):d.prods,
+    depts:Array.isArray(o.depts)&&o.depts.length?o.depts:d.depts,
+    reloadBal:{...d.reloadBal,...(o.reloadBal||{})},
+    promos:Array.isArray(o.promos)?o.promos:d.promos,
+    sales:Array.isArray(o.sales)?o.sales:[],
+    invoices:Array.isArray(o.invoices)?o.invoices:[],
+    held:Array.isArray(o.held)?o.held:[],cust:Array.isArray(o.cust)?o.cust:[],
+    shifts:Array.isArray(o.shifts)?o.shifts:[],users:Array.isArray(o.users)&&o.users.length?o.users:d.users,
+    lang:S.lang,theme:S.theme};
+}
+function csBillBusy(){return (typeof items!=="undefined"&&items.length>0)||(typeof dlg!=="undefined"&&dlg.open)}
+async function csApplyRemote(remote){
+  if(csBillBusy()){
+    csPendingRemote=remote;csSetStatus("pending");
+    toast(_t("Cloud update waiting — it will apply after this bill","மேகப் புதுப்பிப்பு காத்திருக்கிறது — இந்தப் பில்லுக்குப் பிறகு பொருந்தும்"));
+    clearTimeout(csRetryTimer);
+    csRetryTimer=setTimeout(()=>{if(csPendingRemote&&!csBillBusy()){const r=csPendingRemote;csPendingRemote=null;csApplyRemote(r)}else if(csPendingRemote)csApplyRemote(csPendingRemote)},5000);
+    return false;
+  }
+  const m=csMeta(),bothChanged=m.dirty&&(remote.meta.updatedAt>(m.lastSyncAt||0));
+  try{const bak=JSON.stringify(S);if(bak.length<2000000)localStorage.setItem(CS_BAK_KEY,bak)}catch(e){}
+  csApplying=true;
+  try{
+    const next=csNormalize(remote.state);
+    if(bothChanged)next.sales=csMergeSales(S.sales,next.sales);
+    S=next;_salesFull=true;persistState();rebindCur();
+    applyTheme();applyShopHeaders();expBar();updateWaBadge();
+    if(typeof draw==="function")draw();
+    if(!$("adminView").classList.contains("hidden"))renderAllAdmin();
+    applyLang();
+  }finally{csApplying=false}
+  const m2=csMeta();m2.lastSyncAt=remote.meta.updatedAt;m2.localUpdatedAt=remote.meta.updatedAt;m2.dirty=bothChanged;csSaveMeta(m2);
+  csLastHash=csHash(csStateJson());
+  csSetStatus("synced");
+  toast(_t("Cloud data applied","மேகத் தரவு பொருத்தப்பட்டது"));
+  if(bothChanged)csSchedulePush();
+  return true;
+}
+async function csInitialSync(){
+  try{
+    const remote=await csFetchRemote();
+    const m=csMeta();
+    if(!remote){await csPush(true);return}
+    const act=csDecide(m.localUpdatedAt||0,m.lastSyncAt||0,remote.meta.updatedAt,remote.meta.deviceId,csDeviceId());
+    if(act==="pull")await csApplyRemote(remote);
+    else if(act==="merge-push"){
+      S.sales=csMergeSales(S.sales,remote.state.sales);_salesFull=true;persistState();
+      const m2=csMeta();m2.lastSyncAt=remote.meta.updatedAt;csSaveMeta(m2);
+      await csPush(true);
+    }
+    else if(act==="push")await csPush(true);
+    else csSetStatus("synced");
+  }catch(e){csSetStatus("error",e&&e.message||String(e))}
+}
+function csListen(){
+  const cfg=csCfg();if(!cfg||!csDb)return;
+  if(csUnsub)csUnsub();
+  csUnsub=csDb.collection("shops").doc(cfg.shopId).collection("state").doc("meta")
+    .onSnapshot(async snap=>{
+      if(!snap.exists||csApplying||csPushing)return;
+      const meta=snap.data(),m=csMeta();
+      if(meta.deviceId===csDeviceId())return;
+      if(meta.updatedAt<=(m.lastSyncAt||0))return;
+      try{const remote=await csFetchRemote();if(remote)await csApplyRemote(remote)}
+      catch(e){csSetStatus("error",e&&e.message||String(e))}
+    },e=>csSetStatus("error",e&&e.message||String(e)));
+}
+async function csConnect(){
+  const cfg=csCfg();if(!cfg){csSetStatus("off");return false}
+  csSetStatus("connecting");
+  try{
+    await csLoadSdk();
+    if(!csApp||csApp.options.projectId!==cfg.config.projectId){
+      csApp=firebase.apps.length?firebase.app():firebase.initializeApp(cfg.config);
+      csAuth=firebase.auth();csDb=firebase.firestore();
+      try{await csAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+    }
+    csUser=csAuth.currentUser;
+    if(!csUser){csSetStatus("off");renderCloudSync();return false}
+    csListen();
+    await csInitialSync();
+    renderCloudSync();
+    return true;
+  }catch(e){csSetStatus("error",e&&e.message||String(e));return false}
+}
+async function csAuthAction(create){
+  const cfgText=($("csConfig")||{}).value||"",shopId=(($("csShopId")||{}).value||"").trim(),
+        email=(($("csEmail")||{}).value||"").trim(),pass=($("csPass")||{}).value||"";
+  const config=csParseConfig(cfgText)||(csCfg()&&csCfg().config);
+  if(!config)return toast(_t("Paste the full Firebase config first","முதலில் முழு Firebase அமைப்பையும் ஒட்டவும்"));
+  if(!shopId)return toast(_t("Enter a Shop ID (same on every phone)","கடை அடையாளத்தை உள்ளிடவும் (எல்லாத் தொலைபேசிகளிலும் ஒன்றே)"));
+  if(!email||pass.length<6)return toast(_t("Enter email and a password of 6+ characters","மின்னஞ்சல் மற்றும் 6+ எழுத்துகள் கொண்ட கடவுச்சொல்லை உள்ளிடவும்"));
+  csSaveCfg({config,shopId,email});
+  csSetStatus("connecting");
+  try{
+    await csLoadSdk();
+    if(!csApp||csApp.options.projectId!==config.projectId){
+      csApp=firebase.apps.length?firebase.app():firebase.initializeApp(config);
+      csAuth=firebase.auth();csDb=firebase.firestore();
+      try{await csAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
+    }
+    const cred=create?await csAuth.createUserWithEmailAndPassword(email,pass)
+                     :await csAuth.signInWithEmailAndPassword(email,pass);
+    csUser=cred.user;
+    if($("csPass"))$("csPass").value="";
+    csListen();
+    await csInitialSync();
+    renderCloudSync();
+    toast(_t("Cloud sync connected","மேக ஒத்திசைவு இணைக்கப்பட்டது"));
+  }catch(e){csSetStatus("error",e&&e.message||String(e));toast(_t("Cloud sign-in failed","மேக உள்நுழைவு தோல்வியடைந்தது")+": "+(e&&e.message||e))}
+}
+async function csDisconnect(){
+  try{if(csUnsub)csUnsub();if(csAuth)await csAuth.signOut()}catch(e){}
+  csUnsub=null;csUser=null;csSetStatus("off");renderCloudSync();
+}
+function renderCloudSync(){
+  const box=$("cloudSyncBox");if(!box)return;
+  if(box.contains(document.activeElement)&&document.activeElement.tagName!=="BUTTON"){
+    const el=$("csStatus");if(el)el.innerHTML=csStatusHtml();return;
+  }
+  const cfg=csCfg()||{};
+  const steps=[
+    _t("Open console.firebase.google.com and create a project (free Spark plan).","console.firebase.google.com திறந்து ஒரு திட்டத்தை உருவாக்கவும் (இலவச Spark திட்டம்)."),
+    _t("Add a Web app (</> icon) and copy the firebaseConfig shown.","Web செயலியைச் சேர்த்து (</> குறியீடு) காட்டப்படும் firebaseConfig ஐ நகலெடுக்கவும்."),
+    _t("In Authentication, enable Email/Password sign-in.","Authentication இல் Email/Password உள்நுழைவை இயக்கவும்."),
+    _t("Create a Firestore Database in production mode.","Production mode இல் Firestore Database ஐ உருவாக்கவும்."),
+    _t("In Firestore Rules, paste the rules below (your email must match) and Publish.","Firestore Rules இல் கீழே உள்ள விதிகளை ஒட்டி (உங்கள் மின்னஞ்சல் பொருந்த வேண்டும்) Publish செய்யவும்."),
+    _t("Paste the config here, enter a Shop ID, create the account, then sign in with the same email and Shop ID on every phone.","அமைப்பை இங்கே ஒட்டி, கடை அடையாளத்தை உள்ளிட்டு, கணக்கை உருவாக்கவும்; பின்னர் ஒவ்வொரு தொலைபேசியிலும் அதே மின்னஞ்சல் மற்றும் கடை அடையாளத்துடன் உள்நுழையவும்.")
+  ];
+  box.innerHTML=
+    '<div class="hint">'+_t("Share one database on every phone. The POS works fully on this device until cloud sync is set up. The GitHub Pages link is public, so cloud data always needs this login.","எல்லாத் தொலைபேசிகளிலும் ஒரே தரவுத்தளத்தைப் பகிரவும். மேக ஒத்திசைவு அமைக்கப்படும் வரை POS இந்தச் சாதனத்தில் முழுமையாக வேலை செய்யும். GitHub Pages இணைப்பு பொதுவானது, எனவே மேகத் தரவுக்கு எப்போதும் இந்த உள்நுழைவு தேவை.")+'</div>'
+    +'<div id="csStatus" style="margin:8px 0">'+csStatusHtml()+'</div>'
+    +'<label>'+_t("Firebase config (paste the whole firebaseConfig)","Firebase அமைப்பு (முழு firebaseConfig ஐ ஒட்டவும்)")+'</label>'
+    +'<textarea id="csConfig" rows="4" placeholder="const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., appId: ... };">'+esc(cfg.config?JSON.stringify(cfg.config,null,1):"")+'</textarea>'
+    +'<div class="formgrid">'
+    +'<div><label>'+_t("Shop ID (same on every phone)","கடை அடையாளம் (எல்லாத் தொலைபேசிகளிலும் ஒன்றே)")+'</label><input id="csShopId" value="'+esc(cfg.shopId||"galaxy-park")+'"></div>'
+    +'<div><label>'+_t("Email","மின்னஞ்சல்")+'</label><input id="csEmail" type="email" autocomplete="username" value="'+esc(cfg.email||"")+'"></div>'
+    +'<div><label>'+_t("Password (never saved in the POS)","கடவுச்சொல் (POS இல் ஒருபோதும் சேமிக்கப்படாது)")+'</label><input id="csPass" type="password" autocomplete="current-password"></div>'
+    +'</div>'
+    +'<div class="row" style="margin-top:10px;flex-wrap:wrap">'
+    +'<button type="button" class="primary fit" id="csCreate">'+_t("Create account & connect","கணக்கை உருவாக்கி இணைக்கவும்")+'</button>'
+    +'<button type="button" class="fit" id="csSignIn">'+_t("Sign in & connect","உள்நுழைந்து இணைக்கவும்")+'</button>'
+    +'<button type="button" class="fit" id="csSyncNow">'+_t("Sync now","இப்போது ஒத்திசைக்கவும்")+'</button>'
+    +'<button type="button" class="fit" id="csOff">'+_t("Disconnect","துண்டிக்கவும்")+'</button>'
+    +'</div>'
+    +'<h3 style="margin:16px 0 6px">'+_t("Setup steps","அமைப்பு படிகள்")+'</h3>'
+    +'<ol style="margin:0;padding-left:20px;line-height:1.7">'+steps.map(s=>"<li>"+esc(s)+"</li>").join("")+'</ol>'
+    +'<h3 style="margin:16px 0 6px">'+_t("Firestore rules (paste in Firebase console)","Firestore விதிகள் (Firebase console இல் ஒட்டவும்)")+'</h3>'
+    +'<textarea id="csRules" rows="9" readonly>'+esc(csRulesText(cfg.email))+'</textarea>'
+    +'<div class="row" style="margin-top:8px"><button type="button" class="fit" id="csCopyRules">'+_t("Copy rules","விதிகளை நகலெடுக்கவும்")+'</button></div>';
+  $("csCreate").onclick=()=>csAuthAction(true);
+  $("csSignIn").onclick=()=>csAuthAction(false);
+  $("csSyncNow").onclick=async()=>{
+    if(!csUser){const ok=await csConnect();if(!ok)return toast(_t("Sign in first","முதலில் உள்நுழையவும்"))}
+    await csInitialSync();const ok=await csPush(true);
+    toast(ok?_t("Synced","ஒத்திசைக்கப்பட்டது"):_t("Sync failed — see status above","ஒத்திசைவு தோல்வியடைந்தது — மேலே உள்ள நிலையைப் பார்க்கவும்"));
+    renderCloudSync();
+  };
+  $("csOff").onclick=csDisconnect;
+  $("csCopyRules").onclick=async()=>{
+    const ta=$("csRules");ta.value=csRulesText((($("csEmail")||{}).value||cfg.email||"").trim());
+    try{await navigator.clipboard.writeText(ta.value);toast(_t("Rules copied","விதிகள் நகலெடுக்கப்பட்டன"))}
+    catch(e){ta.select();document.execCommand("copy");toast(_t("Rules copied","விதிகள் நகலெடுக்கப்பட்டன"))}
+  };
+  const em=$("csEmail");if(em)em.oninput=()=>{const ta=$("csRules");if(ta)ta.value=csRulesText(em.value.trim())};
+}
+{const _csSave=save;save=function(){_csSave.apply(this,arguments);if(!csApplying)csSchedulePush()}}
+{const _csAdm=renderAllAdmin;renderAllAdmin=function(){_csAdm.apply(this,arguments);renderCloudSync()}}
+window.addEventListener("online",()=>{const m=csMeta();if(m.dirty&&csUser)csPush(false);else if(csCfg()&&!csUser)csConnect()});
+if(csCfg())setTimeout(()=>csConnect(),2500);
+
 
 // INIT
 housekeeping();
