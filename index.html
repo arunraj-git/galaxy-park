@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
-window.addEventListener("error",function(e){try{var b=document.getElementById("errBanner");if(!b){b=document.createElement("div");b.id="errBanner";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px";document.body.appendChild(b)}b.textContent="Error: "+(e.message||"")+" (line "+(e.lineno||"?")+")"}catch(x){}});
+(function(){
+function show(msg){try{var b=document.getElementById("errBanner");if(!b){b=document.createElement("div");b.id="errBanner";b.setAttribute("popover","manual");b.style.cssText="position:fixed;inset:auto 0 0 0;margin:0;width:auto;border:0;z-index:2147483647;background:#b91c1c;color:#fff;font:12px/1.4 sans-serif;padding:8px 12px;cursor:pointer;white-space:pre-wrap";b.title="Tap to close";b.onclick=function(){try{b.hidePopover()}catch(x){}b.style.display="none"};(document.body||document.documentElement).appendChild(b)}b.textContent="Error: "+msg+"  (tap to close)";b.style.display="block";try{if(b.hidePopover)b.hidePopover();if(b.showPopover)b.showPopover()}catch(x){}}catch(x){}}
+window.addEventListener("error",function(e){var f=(e.filename||"").split("/").pop();show((e.message||"")+" ("+(f||"page")+" line "+(e.lineno||"?")+")")});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&r.message||r))});
+})();
 </script>
 <script>
 (function(){
@@ -1033,6 +1037,26 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
   html.mob.posmode .big{font-size:18px}
 }
 </style>
+<style>
+.side.rail2{flex-direction:row;padding:0;width:auto;gap:0}
+.admshell2{grid-template-columns:auto 1fr!important}
+.rail{width:64px;background:rgba(255,255,255,.03);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;overflow-y:auto}
+.rail .mark{margin:0 0 8px;width:40px;height:40px}
+.rail button{width:44px;height:44px;min-height:44px;padding:0;font-size:20px;border:0;background:transparent;border-radius:12px;color:var(--mute)}
+.rail button.on{background:color-mix(in srgb,var(--pri) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 55%,transparent)}
+.subm{width:224px;padding:16px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.subm h4{margin:4px 8px 10px;font-size:16px;color:var(--ink)}
+.subm button{text-align:left;border:0;background:transparent;color:var(--mute);font-weight:600;border-radius:10px;padding:9px 12px}
+.subm button:hover,.subm button.on{background:rgba(255,255,255,.08);color:var(--pri)}
+.mob .admshell2{display:block!important}
+.mob .side.rail2{position:static;height:auto;width:100%;flex-direction:column}
+.mob .rail,.mob .subm{flex-direction:row;width:100%;overflow-x:auto;padding:6px;border:0}
+.mob .subm h4{display:none}.mob .subm button{white-space:nowrap}
+</style>
+<style>
+#toast[popover]{inset:auto auto 28px 50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:92vw;height:auto;overflow:visible;z-index:2147483646;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#toast.hidden{display:none!important}
+</style>
 </head>
 <body>
 
@@ -1271,6 +1295,8 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
             <button class="gold fit" id="admBasket">🧺 Basket</button>
             <button class="gold fit" id="admImportBill">📄 Import Bill PDF</button>
             <button class="gold fit" id="admBulkLabels">Print Labels</button>
+            <button class="go fit" id="dlProds">⬇ Download Stock</button>
+            <button class="danger fit" id="delProds">🗑 Delete selected (0)</button>
             <button class="primary fit" id="admAddProduct">＋ Add item</button>
           </div>
         </div>
@@ -1283,7 +1309,7 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
           </select>
         </div>
         <div class="tablewrap" style="margin-top:12px">
-          <table><thead><tr><th>Item</th><th>Cost / Sell</th><th>Margin</th><th>Stock &amp; Batch</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table>
+          <table><thead><tr><th style="width:34px"><input type="checkbox" id="prodSelAll" title="Select all"></th><th>Item</th><th>Cost / Sell</th><th>Margin</th><th>Stock &amp; Batch</th><th>Expiry</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table>
         </div>
       </div>
     </section>
@@ -1369,7 +1395,7 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
       <div class="panel">
         <div class="panelhead">
           <div><h2>Bill History, Search, Reprint &amp; Profit</h2><div class="hint">பழைய பில்களைத் தேடவும், மறு-அச்சு (Reprint) செய்யவும், லாபக் கணக்கைப் பார்க்கவும்.</div></div>
-          <button class="fit" id="exportSales">Export CSV</button>
+          <div class="actions"><button class="go fit" id="dlBills">⬇ Download Bills</button><button class="danger fit" id="delBills">🗑 Delete selected (0)</button><button class="fit" id="exportSales">Export All CSV</button></div>
         </div>
         <div class="row">
           <input type="date" id="salesDate">
@@ -1383,10 +1409,14 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
           <div class="card-kpi"><small>PROFIT</small><strong id="sProfit">Rs. 0.00</strong></div>
         </div>
         <div class="tablewrap">
-          <table><thead><tr><th>Bill ID</th><th>Date / Time</th><th>Cashier</th><th>Method</th><th>Net</th><th>Profit</th><th>Action</th></tr></thead><tbody id="salesRows"></tbody></table>
+          <table><thead><tr><th style="width:34px"><input type="checkbox" id="billSelAll" title="Select all"></th><th>Bill ID</th><th>Date / Time</th><th>Cashier</th><th>Method</th><th>Net</th><th>Profit</th><th>Action</th></tr></thead><tbody id="salesRows"></tbody></table>
         </div>
       </div>
     </section>
+
+    <section id="adm_invrep" class="hidden"><div class="panel"><div class="panelhead"><div><h2>Invoices Issued</h2><div class="hint">எத்தனை Invoice கொடுக்கப்பட்டது, யாருக்கு, அதன் விவரங்கள்.</div></div><button class="go fit" id="dlInv">⬇ Download</button></div>
+<div class="cards c4"><div class="card-kpi"><small>INVOICES ISSUED</small><strong id="invCount">0</strong></div><div class="card-kpi"><small>TOTAL VALUE</small><strong id="invTotal">Rs. 0.00</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>Invoice ID</th><th>Date / Time</th><th>Issued to</th><th>Phone</th><th>Items</th><th>Total</th><th>Action</th></tr></thead><tbody id="invRows"></tbody></table></div></div></section>
 
     <section id="adm_taxrep" class="hidden">
       <div class="panel">
@@ -2857,7 +2887,9 @@ function expiryInfo(p){
 function toast(m){
   const t=$("toast");
   t.textContent=m;t.classList.remove("hidden");
-  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hidden"),3800);
+  /* top layer: shows above open dialogs/menus */
+  try{if(!t.hasAttribute("popover"))t.setAttribute("popover","manual");if(t.matches(":popover-open"))t.hidePopover();t.showPopover()}catch(e){}
+  clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.add("hidden");try{if(t.matches(":popover-open"))t.hidePopover()}catch(e){}},3800);
 }
 function updateWaBadge(){
   const cnt=(S.waQueue||[]).filter(x=>!x.done).length;
@@ -3127,7 +3159,7 @@ function doLogin(){
   cur=u;lastPosterKey="";audit("LOGIN",`Signed in (${u.role})`);
     setTimeout(()=>{if(isApprover(cur)&&unackedAlerts().some(n=>n.sev==="red"))notifDlg(true)},700);
   $("loginScreen").classList.add("hidden");
-  if(u.role==="admin"){openAdmin("overview");if(S.rlDashDay!==todayIso())setTimeout(()=>reloadDashDlg(true),500)}
+  if(u.role==="admin"){openAdmin("overview")}
   else{
     openPos();
     const openShift=S.shifts.find(s=>s.by===u.u&&!s.closedAt);
@@ -5027,7 +5059,7 @@ $("waAllMaintBtn").onclick=()=>waOpen("",allMaintReportText());
 $("printAllMaintBtn").onclick=()=>triggerPrintHtml(`<div style="padding:12px;font-family:sans-serif"><h3>${esc(S.shop||"Galaxy Park")} · Maintenance Report</h3><pre>${esc(allMaintReportText())}</pre></div>`);
 
 // ADMIN DASHBOARD
-const ADM_TITLES={
+const ADM_TITLES={invrep:["Invoices Issued","Invoice எண்ணிக்கை, யாருக்கு வழங்கப்பட்டது, விவரங்கள்"],
   overview:["Admin Overview","விற்பனை, லாபம், கையிருப்பு, காலாவதி மற்றும் Cashier Shift கட்டுப்பாடு"],
   cashiers:["Cashiers & Shifts","Cashier ID, PIN, அனுமதிகள் மற்றும் Shift / Cash Drop விவரங்கள்"],
   customers:["Customers","வாடிக்கையாளர் விவரங்கள், போன் எண் மற்றும் கடன் நிலுவை மேலாண்மை"],
@@ -5174,14 +5206,15 @@ function renderAllAdmin(){
     if(f==="exp")return !!(e&&e.alert);
     return true;
   });
+  window._par=par;
   $("productRows").innerHTML=par.slice(0,_prodShown).map(p=>{
     const prof=(p.p||0)-(p.cost||0);
     const e=expiryInfo(p);
     const btCount=(p.bt&&p.bt.length)?` (${p.bt.length} batch)`:"";
-    return`<tr><td><b>${esc(p.n)}</b><br><small class="muted">${esc(p.c)} · ${esc(p.b||"No barcode")}</small></td><td>Cost ${money(p.cost||0)}<br><b>Sell ${money(p.p||0)}</b></td><td><span class="pill ${prof>=0?"green":"red"}">${money(prof)}</span></td><td>${p.st==null?"—":`<span class="pill ${lowOf(p)?"red":"green"}">${p.st}</span>`}<small class="muted">${btCount}</small></td><td>${e?`<span class="pill ${e.expired||e.today?"red":"amber"}">${esc(e.ex)}</span>`:"—"}</td><td><div class="actions"><button class="gold" data-admlbl="${p._i}">Label</button><button data-stkin="${p._i}">+ Batch / Stock</button><button data-editp="${p._i}">Edit</button></div></td></tr>`;
-  }).join("")||`<tr><td colspan="6" class="empty">பொருட்கள் இல்லை</td></tr>`;
+    return`<tr><td><input type="checkbox" data-selprod="${p._i}" ${selProds.has(p._i)?"checked":""}></td><td><b>${esc(p.n)}</b><br><small class="muted">${esc(p.c)} · ${esc(p.b||"No barcode")}</small></td><td>Cost ${money(p.cost||0)}<br><b>Sell ${money(p.p||0)}</b></td><td><span class="pill ${prof>=0?"green":"red"}">${money(prof)}</span></td><td>${p.st==null?"—":`<span class="pill ${lowOf(p)?"red":"green"}">${p.st}</span>`}<small class="muted">${btCount}</small></td><td>${e?`<span class="pill ${e.expired||e.today?"red":"amber"}">${esc(e.ex)}</span>`:"—"}</td><td><div class="actions"><button class="gold" data-admlbl="${p._i}">Label</button><button data-stkin="${p._i}">+ Batch / Stock</button><button data-editp="${p._i}">Edit</button></div></td></tr>`;
+  }).join("")||`<tr><td colspan="7" class="empty">பொருட்கள் இல்லை</td></tr>`;
   if(par.length>_prodShown){
-    $("productRows").insertAdjacentHTML("beforeend",`<tr><td colspan="6"><button type="button" class="fit" id="prodMore">Show more (${par.length-_prodShown} more of ${par.length})</button></td></tr>`);
+    $("productRows").insertAdjacentHTML("beforeend",`<tr><td colspan="7"><button type="button" class="fit" id="prodMore">Show more (${par.length-_prodShown} more of ${par.length})</button></td></tr>`);
     $("prodMore").onclick=()=>{_prodShown+=200;renderAllAdmin()};
   }
   $("productRows").querySelectorAll("[data-admlbl]").forEach(b=>b.onclick=()=>labelPrintDlg(+b.dataset.admlbl));
@@ -5234,17 +5267,18 @@ function renderAllAdmin(){
   const sTot=slist.reduce((a,x)=>a+(x.total||0),0);
   const sDisc=slist.reduce((a,x)=>a+(x.discount||0),0);
   const sPrf=slist.reduce((a,x)=>a+(x.profit!=null?x.profit:saleProfit(x)),0);
-  $("sBills").textContent=slist.length;
+  window._slist=slist;$("sBills").textContent=slist.length;
   $("sTotal").textContent=money(sTot);
   $("sDisc").textContent=money(sDisc);
   $("sProfit").textContent=money(sPrf);
 
   $("salesRows").innerHTML=slist.map(x=>{
     const pf=x.profit!=null?x.profit:saleProfit(x);
-    return`<tr><td><b>${esc(x.id||"—")}</b></td><td>${new Date(x.t).toLocaleString("en-GB")}</td><td>${esc(x.u||x.by||"")}</td><td>${esc(x.method||"")}</td><td><b>${money(x.total)}</b></td><td><span class="pill ${pf>=0?"green":"red"}">${money(pf)}</span></td><td><button data-admrep="${esc(x.id)}" style="padding:5px 9px;min-height:auto">Reprint</button>${canLatePts(x)?` <button class="gold" data-admlp="${esc(x.id)}" style="padding:5px 9px;min-height:auto">Pts</button>`:""} <button data-admpdf="${esc(x.id)}" style="padding:5px 9px;min-height:auto">PDF</button>${x.ptsCust?` <span class="pill amber">+${x.ptsEarn||0}</span>`:""}</td></tr>`;
-  }).join("")||`<tr><td colspan="7" class="empty">பில்கள் இல்லை</td></tr>`;
+    return`<tr><td><input type="checkbox" data-selbill="${esc(x.id)}" ${selBills.has(x.id)?"checked":""}></td><td><b>${esc(x.id||"—")}</b></td><td>${new Date(x.t).toLocaleString("en-GB")}</td><td>${esc(x.u||x.by||"")}</td><td>${esc(x.method||"")}</td><td><b>${money(x.total)}</b></td><td><span class="pill ${pf>=0?"green":"red"}">${money(pf)}</span></td><td><button data-admrep="${esc(x.id)}" style="padding:5px 9px;min-height:auto">Reprint</button>${canLatePts(x)?` <button class="gold" data-admlp="${esc(x.id)}" style="padding:5px 9px;min-height:auto">Pts</button>`:""} <button data-admpdf="${esc(x.id)}" style="padding:5px 9px;min-height:auto">PDF</button>${x.ptsCust?` <span class="pill amber">+${x.ptsEarn||0}</span>`:""}</td></tr>`;
+  }).join("")||`<tr><td colspan="8" class="empty">பில்கள் இல்லை</td></tr>`;
   $("salesRows").querySelectorAll("[data-admpdf]").forEach(b=>b.onclick=()=>{const s=S.sales.find(x=>x.id===b.dataset.admpdf);if(s)openBillPdfDlg(s,null)});
   $("salesRows").querySelectorAll("[data-admlp]").forEach(b=>b.onclick=()=>{const s=S.sales.find(x=>x.id===b.dataset.admlp);if(s)latePointsDlg(s,()=>renderAllAdmin())});
+  bindSel();
   $("salesRows").querySelectorAll("[data-admrep]").forEach(b=>b.onclick=()=>{
     const s=S.sales.find(x=>x.id===b.dataset.admrep);
     if(s){audit("BILL_REPRINT",`${s.id} · ${money(s.total)}`,s.id);receipt(s)}
@@ -5390,6 +5424,138 @@ $("exportSales").onclick=()=>{audit("EXPORT_SALES_CSV","Sales & profit CSV downl
   const rows=[["Bill ID","Date","Cashier","Payment","Discount","Net Total","Profit"],...S.sales.map(x=>[x.id||"",new Date(x.t).toISOString(),x.u||x.by||"",x.method||"",((x.discount||0)/100).toFixed(2),((x.total||0)/100).toFixed(2),(((x.profit!=null?x.profit:saleProfit(x)))/100).toFixed(2)])];
   dlFile("Kadai_Sales_Profit.csv",rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");
 };
+
+
+/* ===== BULK DOWNLOAD & MULTI-DELETE (Bills / Stock) ===== */
+var selBills=new Set(),selProds=new Set();
+function selUi(){
+  const b=$("delBills"),p=$("delProds");
+  if(b)b.textContent="🗑 Delete selected ("+selBills.size+")";
+  if(p)p.textContent="🗑 Delete selected ("+selProds.size+")";
+  const ba=$("billSelAll"),pa=$("prodSelAll"),sl=window._slist||[],pr=window._par||[];
+  if(ba)ba.checked=sl.length>0&&sl.every(x=>selBills.has(x.id));
+  if(pa)pa.checked=pr.length>0&&pr.every(x=>selProds.has(x._i));
+}
+function bindSel(){
+  $("salesRows").querySelectorAll("[data-selbill]").forEach(c=>c.onchange=()=>{c.checked?selBills.add(c.dataset.selbill):selBills.delete(c.dataset.selbill);selUi()});
+  $("productRows").querySelectorAll("[data-selprod]").forEach(c=>c.onchange=()=>{const k=+c.dataset.selprod;c.checked?selProds.add(k):selProds.delete(k);selUi()});
+  selUi();
+}
+function csvText(rows){return "\ufeff"+rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n")}
+$("billSelAll").onchange=e=>{(window._slist||[]).forEach(x=>e.target.checked?selBills.add(x.id):selBills.delete(x.id));$("salesRows").querySelectorAll("[data-selbill]").forEach(c=>c.checked=e.target.checked);selUi()};
+$("prodSelAll").onchange=e=>{(window._par||[]).forEach(x=>e.target.checked?selProds.add(x._i):selProds.delete(x._i));$("productRows").querySelectorAll("[data-selprod]").forEach(c=>c.checked=e.target.checked);selUi()};
+$("dlBills").onclick=()=>{
+  const list=selBills.size?S.sales.filter(x=>selBills.has(x.id)):(window._slist||[]);
+  if(!list.length)return toast("பில்கள் இல்லை");
+  const rows=[["Bill ID","Date","Cashier","Payment","Items","Discount","Net Total","Profit"],...list.map(x=>[x.id||"",new Date(x.t).toLocaleString("en-GB"),x.u||x.by||"",x.method||"",(x.items||[]).map(i=>i.n+" x"+(i.q||1)).join("; "),((x.discount||0)/100).toFixed(2),((x.total||0)/100).toFixed(2),(((x.profit!=null?x.profit:saleProfit(x)))/100).toFixed(2)])];
+  audit("BILLS_DOWNLOAD",list.length+" bills downloaded");
+  dlFile("Galaxy_Bills_"+new Date().toLocaleDateString("en-CA")+".csv",csvText(rows),"text/csv;charset=utf-8");
+  toast(list.length+" bills download");
+};
+$("dlProds").onclick=()=>{
+  const list=selProds.size?S.prods.filter((p,i)=>selProds.has(i)):(window._par||[]);
+  if(!list.length)return toast("பொருட்கள் இல்லை");
+  const rows=[["Item","Category","Barcode","Cost","Selling","Stock","Expiry"],...list.map(p=>[p.n,p.c||"",p.b||"",((p.cost||0)/100).toFixed(2),((p.p||0)/100).toFixed(2),p.st==null?"":p.st,p.ex||""])];
+  audit("STOCK_DOWNLOAD",list.length+" items downloaded");
+  dlFile("Galaxy_Stock_"+new Date().toLocaleDateString("en-CA")+".csv",csvText(rows),"text/csv;charset=utf-8");
+  toast(list.length+" items download");
+};
+function askDel(msg,ok){
+  showDlg('<h3>'+msg+'</h3><div class="row"><button type="button" id="adNo">Cancel</button><button type="button" class="danger" id="adOk">Delete</button></div>');
+  $("adNo").onclick=()=>dlg.close();
+  $("adOk").onclick=()=>{dlg.close();try{ok()}catch(e){toast("Delete error: "+(e&&e.message||e))}};
+}
+$("delBills").onclick=()=>{
+  const n=selBills.size;if(!n)return toast("முதலில் பில்களைத் தேர்வு செய்யவும்");
+  askDel(n+" bills நிரந்தரமாக நீக்கவா? (Stock / points மாறாது)",()=>{
+    S.sales=S.sales.filter(x=>!selBills.has(x.id));
+    audit("BILLS_BULK_DELETE",n+" bills deleted","","warn");
+    selBills.clear();_salesFull=true;save();renderAllAdmin();toast(n+" bills நீக்கப்பட்டன");
+  });
+};
+$("delProds").onclick=()=>{
+  const n=selProds.size;if(!n)return toast("முதலில் பொருட்களைத் தேர்வு செய்யவும்");
+  askDel(n+" items நிரந்தரமாக நீக்கவா?",()=>{
+    [...selProds].sort((a,b)=>b-a).forEach(i=>S.prods.splice(i,1));
+    audit("ITEMS_BULK_DELETE",n+" items deleted","","warn");
+    selProds.clear();save();renderAllAdmin();toast(n+" items நீக்கப்பட்டன");
+  });
+};
+
+
+/* ===== ADMIN ICON RAIL + SUB MENU, SETTINGS GROUPS, INVOICES REPORT ===== */
+var _sg=null,_fromMenu=false;
+const ADM_MENU=[
+ {i:"🏠",t:"Dashboard",s:[["Overview","overview"]]},
+ {i:"🛒",t:"Sales & Reports",s:[["Bills & Profit Report","sales"],["Invoices Issued","invrep"],["Tax & Payment Report","taxrep"]]},
+ {i:"📦",t:"Stock",s:[["Items, Batch & Profit","products"],["Promotions & Offers","promos"]]},
+ {i:"👥",t:"Customers & Credits",s:[["Customers & Credit Balance","customers"],["Credit limit & Loyalty rules","settings:credit"],["Reload & default credit limit","@reload"]]},
+ {i:"🧑‍💼",t:"Staff",s:[["Cashiers & Shifts","cashiers"],["Staff Salary & Maint.","staffmaint"]]},
+ {i:"🧾",t:"Bill & Invoice Settings",s:[["Invoice template & terms","settings:invoice"],["Bill PDF template","settings:billpdf"],["Customer details & refund rules","settings:custbill"]]},
+ {i:"📜",t:"Audit",s:[["Audit Log","audit"],["Alerts","@notif"]]},
+ {i:"⚙️",t:"Settings",s:[["Shop & Printer","settings:shop"],["Cloud, Backup & PIN","settings:sys"],["Other settings","settings:other"]]},
+ {i:"🎨",t:"Themes",s:[["Theme & Appearance","settings:theme"]]}
+];
+function setGrpOf(t){
+  if(/Theme Selection|Appearance/.test(t))return"theme";
+  if(/Invoice Template Design/.test(t))return"invoice";
+  if(/Bill PDF Template/.test(t))return"billpdf";
+  if(/Customer Details on Bill/.test(t))return"custbill";
+  if(/Loyalty Points Settings|Department Rules/.test(t))return"credit";
+  if(/Shop & Printer|POS Promotion Screen/.test(t))return"shop";
+  if(/Cloud Sync|Backup|Admin PIN|Storage/.test(t))return"sys";
+  return"other";
+}
+function applySg(){
+  document.querySelectorAll("#adm_settings .panel").forEach(p=>{
+    if(p.parentElement.closest(".panel"))return;
+    const h=p.querySelector("h2");
+    p.style.display=(_sg&&h&&setGrpOf(h.textContent)!==_sg)?"none":"";
+  });
+}
+(function(){
+  const side=document.querySelector("aside.side");if(!side)return;
+  side.classList.add("rail2");side.parentElement.classList.add("admshell2");
+  side.querySelectorAll(".logo,.nav,.sidefoot").forEach(e=>e.style.display="none");
+  side.insertAdjacentHTML("afterbegin",'<div class="rail" id="admRail"><div class="mark">GP</div></div><div class="subm" id="admSub"></div>');
+  const rail=$("admRail"),sub=$("admSub");let gi=0;
+  function showSub(g,act){
+    gi=g;rail.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",+b.dataset.g===g));
+    sub.innerHTML='<h4>'+ADM_MENU[g].t+'</h4>'+ADM_MENU[g].s.map((it,k)=>'<button data-k="'+k+'" class="'+(act===k?"on":"")+'">'+it[0]+'</button>').join("");
+    sub.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>go(g,+b.dataset.k));
+  }
+  function go(g,k){
+    const it=ADM_MENU[g].s[k],v=it[1];showSub(g,k);
+    if(v==="@reload")return reloadDashDlg(false);
+    if(v==="@notif")return $("admNotif").click();
+    _fromMenu=true;
+    if(v.indexOf("settings:")===0){_sg=v.slice(9);setAdminPage("settings")}else{_sg=null;setAdminPage(v)}
+    _fromMenu=false;$("admPageTitle").textContent=it[0];
+  }
+  ADM_MENU.forEach((m,g)=>rail.insertAdjacentHTML("beforeend",'<button data-g="'+g+'" title="'+m.t+'">'+m.i+'</button>'));
+  rail.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ADM_MENU[g].s.length===1&&!/^@/.test(ADM_MENU[g].s[0][1]))go(g,0);else showSub(g,-1)});
+  const _o=setAdminPage;
+  setAdminPage=function(n){
+    _o(n);
+    if(!_fromMenu){_sg=null;
+      for(let g=0;g<ADM_MENU.length;g++){const k=ADM_MENU[g].s.findIndex(x=>x[1]===n);if(k>=0){showSub(g,k);break}}}
+    applySg();
+  };
+  showSub(0,0);
+})();
+function renderInvRep(){
+  const tb=$("invRows");if(!tb)return;
+  const list=(S.invoices||[]).slice().sort((a,b)=>b.t-a.t);
+  $("invCount").textContent=list.length;
+  $("invTotal").textContent=money(list.reduce((a,x)=>a+(x.total||0),0));
+  tb.innerHTML=list.map((x,i)=>{const c=x.customer||{};return`<tr><td><b>${esc(x.id||"")}</b></td><td>${new Date(x.t).toLocaleString("en-GB")}</td><td>${esc(c.name||"Walk-in")}</td><td>${esc(c.phone||"")}</td><td>${(x.items||[]).length}</td><td><b>${money(x.total||0)}</b></td><td><button data-invpdf="${i}" style="padding:5px 9px;min-height:auto">PDF</button></td></tr>`}).join("")||'<tr><td colspan="7" class="empty">Invoice இல்லை</td></tr>';
+  tb.querySelectorAll("[data-invpdf]").forEach(b=>b.onclick=()=>openInvoicePdfDlg(list[+b.dataset.invpdf]));
+  $("dlInv").onclick=()=>{
+    if(!list.length)return toast("Invoice இல்லை");
+    dlFile("Galaxy_Invoices_"+new Date().toLocaleDateString("en-CA")+".csv",csvText([["Invoice ID","Date","Customer","Phone","Items","Total"],...list.map(x=>{const c=x.customer||{};return[x.id,new Date(x.t).toLocaleString("en-GB"),c.name||"",c.phone||"",(x.items||[]).map(i=>i.n+" x"+(i.q||1)).join("; "),((x.total||0)/100).toFixed(2)]})]),"text/csv;charset=utf-8");
+  };
+}
+{const _riv=renderAllAdmin;renderAllAdmin=function(){_riv.apply(this,arguments);renderInvRep()}}
 
 
 /* ===== SHELF POSTER DESIGNER, AUTO-EXPIRE & SHELF ALERTS ===== */
