@@ -1057,8 +1057,36 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
 #toast[popover]{inset:auto auto 28px 50%;transform:translateX(-50%);margin:0;border:0;width:max-content;max-width:92vw;height:auto;overflow:visible;z-index:2147483646;box-shadow:0 8px 28px rgba(0,0,0,.45)}
 #toast.hidden{display:none!important}
 </style>
+<style>
+.adm-layout:not(.hidden){padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+.top-shop-strip{padding-top:max(6px,env(safe-area-inset-top,0px))}
+.rail button svg,.rail button img{width:26px;height:26px;display:block;margin:auto}
+.rail button svg{fill:none;stroke:url(#gpGrad);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
+.cam-sheet{bottom:0;display:flex;flex-direction:column}
+.cam-view{flex:0 0 40dvh;height:auto!important}
+.cam-cart{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;color:#111827;border-radius:22px 22px 0 0;margin-top:-10px;position:relative;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.cc-head{display:flex;justify-content:space-between;align-items:center}
+.cc-head b{display:block;font-size:17px}.cc-head small{color:#6b7280}
+.cc-head button{background:transparent;border:0;color:#111827;min-height:36px}
+.cc-list{flex:1;overflow:auto;margin:8px 0}
+.cc-ln{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:14px;background:#f3f4f6;margin:6px 0}
+.cc-n{flex:1;min-width:0}.cc-n b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cc-n small{color:#6b7280}
+.cc-ln span.q{min-width:22px;text-align:center;font-weight:700}
+.cc-ln button{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:0;background:transparent;color:#111827;font-size:22px}
+.cc-ln button.plus{background:#3730a3;color:#fff}
+.cc-empty{color:#9ca3af;text-align:center;padding:24px 0}
+.cc-foot{display:flex;gap:8px;align-items:center}
+.cc-tot{flex:1;font-size:12px;color:#6b7280}.cc-tot b{display:block;font-size:18px;color:#111827}
+.cc-foot button{min-height:46px;border-radius:24px;border:0;background:#e5e7eb;color:#111827;font-weight:700;padding:0 16px}
+.cc-foot #ccPay{background:#3730a3;color:#fff;padding:0 22px}
+.gi{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em}
+.gi svg{width:100%;height:100%;fill:none;stroke:url(#gpGrad);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+button.primary .gi svg,button.go .gi svg,button.gold .gi svg,button.danger .gi svg,#bAdmin .gi svg,#bMenu .gi svg,#bWaApp .gi svg,.cc-foot .gi svg{stroke:currentColor}
+</style>
 </head>
-<body>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs></svg>
 
 <!-- LOGIN -->
 <div id="loginScreen">
@@ -1296,6 +1324,7 @@ html.mob.posmode .lines .ln .x,html.mob.posmode .lines .ln [data-v]{min-width:30
             <button class="gold fit" id="admImportBill">📄 Import Bill PDF</button>
             <button class="gold fit" id="admBulkLabels">Print Labels</button>
             <button class="go fit" id="dlProds">⬇ Download Stock</button>
+            <button class="gold fit" id="impProds">⬆ Import Stock</button><input type="file" id="impProdsFile" accept=".csv,text/csv,.txt" style="display:none">
             <button class="danger fit" id="delProds">🗑 Delete selected (0)</button>
             <button class="primary fit" id="admAddProduct">＋ Add item</button>
           </div>
@@ -3156,7 +3185,7 @@ function doLogin(){
     toast("PIN தவறு");
     return;
   }
-  cur=u;lastPosterKey="";audit("LOGIN",`Signed in (${u.role})`);
+  cur=u;lastPosterKey="";sessSave(u);audit("LOGIN",`Signed in (${u.role})`);
     setTimeout(()=>{if(isApprover(cur)&&unackedAlerts().some(n=>n.sev==="red"))notifDlg(true)},700);
   $("loginScreen").classList.add("hidden");
   if(u.role==="admin"){openAdmin("overview")}
@@ -3170,8 +3199,8 @@ $("lBtn").onclick=doLogin;
 $("lPin").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 $("lUserInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("lPin").focus()});
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="openRlDash")reloadDashDlg(false)});
-$("bOut").onclick=()=>{audit("LOGOUT","");cur=null;showLogin()};
-$("bAdmOut").onclick=()=>{audit("LOGOUT","");cur=null;showLogin()};
+$("bOut").onclick=()=>{audit("LOGOUT","");cur=null;sessClear();showLogin()};
+$("bAdmOut").onclick=()=>{audit("LOGOUT","");cur=null;sessClear();showLogin()};
 
 function applyShopHeaders(){
   $("lTitle").textContent=APP_NAME;
@@ -3506,7 +3535,7 @@ function deptSale(i,sub){
   }
 
   const k=items.find(x=>x.d===d.n&&x.n===(sub||d.n)&&x.p===price&&x.s===s);
-  if(k)k.q+=qty;else items.push({n:sub||d.n,b:"",ta:sub?"":d.ta,p:price,cost:0,v:d.v,q:qty,s,d:d.n,isReload,reloadNet:isReload?sub:""});
+  if(k)k.q+=qty;else items.push({n:sub||d.n,b:"",ta:sub?"":d.ta,p:price,cost:(isReload&&sub?Math.round(price*(1-netMargin(sub)/100)):0),v:d.v,q:qty,s,d:d.n,isReload,reloadNet:isReload?sub:""});
   buf="";qty=1;sel=items.length-1;draw();promoNotify(k||items[items.length-1]);
   $("lines").scrollTop=$("lines").scrollHeight;
 }
@@ -4332,10 +4361,10 @@ $("bZ").onclick=()=>{
   $("dayPrintBtn").onclick=()=>triggerPrintHtml(dlg.querySelector("pre").outerHTML);
 };
 
-function itemDlg(i,code){
+function itemDlg(i,code,onSaved){
   if(!hasPerm("items"))return toast("Items அனுமதி இல்லை");
   const p=i>=0?S.prods[i]:{n:"",ta:"",cost:0,p:0,v:18,c:"Grocery",b:code||"",st:10,ro:5,ex:"",aw:30,bt:[]};
-  showDlg(`<h3>${i>=0?"Edit":"Add"} item</h3><div class="formgrid"><div><label>Name</label><input id="an" value="${esc(p.n)}"></div><div><label>Tamil name / Brand</label><input id="at" value="${esc(p.ta||"")}"></div><div><label>Cost price (Rs.)</label><input id="acost" type="number" step="0.01" value="${((p.cost||0)/100).toFixed(2)}"></div><div><label>Selling price (Rs.)</label><input id="ap" type="number" step="0.01" value="${((p.p||0)/100).toFixed(2)}"></div><div><label>Barcode</label><div class="row" style="margin:0"><input id="ab" value="${esc(p.b||(i<0?genBarcode():""))}" data-auto="${(!p.b&&i<0)||p.autoB?1:0}" autocomplete="off"><button type="button" class="fit" id="abCam" aria-label="Scan with camera">📷</button></div><div class="hint" id="abHint"></div></div><div><label>Department</label><input id="ac" value="${esc(p.c||"Grocery")}"></div><div><label>VAT</label><select id="av"><option value="18" ${p.v==18?"selected":""}>18%</option><option value="0" ${p.v==0?"selected":""}>No VAT</option></select></div><div><label>Stock &amp; Min alert</label><div class="row" style="margin:0"><input id="ast" type="number" placeholder="Stock" value="${p.st??""}"><input id="aro" type="number" placeholder="Min" value="${p.ro??5}"></div></div><div><label>Expiry date</label><input id="aex" type="date" value="${esc(p.ex||"")}"></div><div><label>Expiry alert (days before)</label><input id="aaw" type="number" value="${p.aw??30}"></div></div><div class="row"><button onclick="dlg.close()">Cancel</button><button class="go" id="asv">Save</button></div>`);
+  showDlg(`<h3>${i>=0?"Edit":"Add"} item</h3><div class="formgrid"><div><label>Name</label><input id="an" value="${esc(p.n)}"></div><div><label>Tamil name / Brand</label><input id="at" value="${esc(p.ta||"")}"></div><div><label>Cost price (Rs.)</label><input id="acost" type="number" step="0.01" value="${((p.cost||0)/100).toFixed(2)}"></div><div><label>Selling price (Rs.)</label><input id="ap" type="number" step="0.01" value="${((p.p||0)/100).toFixed(2)}"></div><div><label>Barcode</label><div class="row" style="margin:0"><input id="ab" value="${esc(p.b||(i<0?genBarcode():""))}" data-auto="${(!p.b&&i<0)||p.autoB?1:0}" autocomplete="off"><button type="button" class="fit" id="abCam" aria-label="Scan with camera">📷</button></div><div class="hint" id="abHint"></div></div><div><label>Department</label><select id="ac">${deptOpts(p.c||"Grocery")}</select></div><div><label>VAT</label><select id="av"><option value="18" ${p.v==18?"selected":""}>18%</option><option value="0" ${p.v==0?"selected":""}>No VAT</option></select></div><div><label>Stock &amp; Min alert</label><div class="row" style="margin:0"><input id="ast" type="number" placeholder="Stock" value="${p.st??""}"><input id="aro" type="number" placeholder="Min" value="${p.ro??5}"></div></div><div><label>Expiry date</label><input id="aex" type="date" value="${esc(p.ex||"")}"></div><div><label>Expiry alert (days before)</label><input id="aaw" type="number" value="${p.aw??30}"></div></div><div class="row"><button onclick="dlg.close()">Cancel</button><button class="go" id="asv">Save</button></div>`);
   {
     const ab=$("ab"),hint=$("abHint");
     const upd=()=>{hint.textContent=ab.dataset.auto==="1"?_t("🤖 Auto barcode - scan the product's real barcode now to replace it","🤖 Auto barcode - பொருளின் உண்மையான Barcode-ஐ Scan செய்தால் மாறும்"):_t("✋ Manual barcode","✋ Manual barcode")};
@@ -4345,6 +4374,7 @@ function itemDlg(i,code){
     if(ab.dataset.auto==="1")setTimeout(()=>{ab.focus();ab.select()},60);
     $("abCam").onclick=()=>camScan({title:_t("Scan product barcode","பொருளின் Barcode-ஐ Scan செய்யவும்"),onCode:c=>{ab.value=c;ab.dataset.auto="0";upd();$("an").focus();return false}});
   }
+  $("ac").onchange=()=>{const d=S.depts.find(x=>x.n===$("ac").value);if(d&&(d.v===0||d.v===18))$("av").value=String(d.v)};
   $("asv").onclick=()=>{
     const n=$("an").value.trim();if(!n)return toast("பெயர் தேவை");
     const stRaw=$("ast").value.trim();
@@ -4373,6 +4403,7 @@ function itemDlg(i,code){
     }
     if(!S.depts.some(d=>d.n===o.c))S.depts.push({n:o.c,v:o.v});
     save();dlg.close();drawGrid();if(!$("adminView").classList.contains("hidden"))renderAllAdmin();toast("Item சேமிக்கப்பட்டது");
+    if(onSaved&&i<0)onSaved(S.prods.length-1);
   };
 }
 function itemsDlg(){
@@ -5485,11 +5516,12 @@ $("delProds").onclick=()=>{
 
 /* ===== ADMIN ICON RAIL + SUB MENU, SETTINGS GROUPS, INVOICES REPORT ===== */
 var _sg=null,_fromMenu=false;
+const ADM_ICO={"Dashboard": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 11l9-8 9 8\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/></svg>", "Sales & Reports": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 21h18\"/><path d=\"M6 21V11\"/><path d=\"M11 21V4\"/><path d=\"M16 21v-8\"/><path d=\"M21 21V8\"/></svg>", "Stock": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 4v10l-8 4-8-4V7z\"/><path d=\"M4 7l8 4 8-4\"/><path d=\"M12 11v10\"/></svg>", "Customers & Credits": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6\"/><circle cx=\"17.5\" cy=\"9\" r=\"2.5\"/><path d=\"M17 14c2.8 0 4.5 1.8 4.5 4.5\"/></svg>", "Staff": "<img alt=\"\" src=\"data:image/png;base64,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\">", "Bill & Invoice Settings": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/></svg>", "Audit": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z\"/><path d=\"M9 12l2.2 2.2L15.5 10\"/></svg>", "Settings": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3\"/><path d=\"M12 18.5v3\"/><path d=\"M2.5 12h3\"/><path d=\"M18.5 12h3\"/><path d=\"M5.3 5.3l2.1 2.1\"/><path d=\"M16.6 16.6l2.1 2.1\"/><path d=\"M18.7 5.3l-2.1 2.1\"/><path d=\"M7.4 16.6l-2.1 2.1\"/></svg>", "Themes": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 100 18c1.4 0 2-1 1.5-2.2-.5-1.3.2-2.3 1.6-2.3H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10.5\" cy=\"7\" r=\"1\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"1\"/></svg>"};
 const ADM_MENU=[
  {i:"🏠",t:"Dashboard",s:[["Overview","overview"]]},
  {i:"🛒",t:"Sales & Reports",s:[["Bills & Profit Report","sales"],["Invoices Issued","invrep"],["Tax & Payment Report","taxrep"]]},
  {i:"📦",t:"Stock",s:[["Items, Batch & Profit","products"],["Promotions & Offers","promos"]]},
- {i:"👥",t:"Customers & Credits",s:[["Customers & Credit Balance","customers"],["Credit limit & Loyalty rules","settings:credit"],["Reload & default credit limit","@reload"]]},
+ {i:"👥",t:"Customers & Credits",s:[["Customers & Credit Balance","customers"],["Credit limit & Loyalty rules","settings:credit"],["Reload & default credit limit","@reload"],["Network margins (Dialog/Airtel...)","@netmg"]]},
  {i:"🧑‍💼",t:"Staff",s:[["Cashiers & Shifts","cashiers"],["Staff Salary & Maint.","staffmaint"]]},
  {i:"🧾",t:"Bill & Invoice Settings",s:[["Invoice template & terms","settings:invoice"],["Bill PDF template","settings:billpdf"],["Customer details & refund rules","settings:custbill"]]},
  {i:"📜",t:"Audit",s:[["Audit Log","audit"],["Alerts","@notif"]]},
@@ -5526,14 +5558,16 @@ function applySg(){
   }
   function go(g,k){
     const it=ADM_MENU[g].s[k],v=it[1];showSub(g,k);
+    if(v==="@forms")return govFormsDlg();
+    if(v==="@netmg")return netMarginDlg();
     if(v==="@reload")return reloadDashDlg(false);
     if(v==="@notif")return $("admNotif").click();
     _fromMenu=true;
     if(v.indexOf("settings:")===0){_sg=v.slice(9);setAdminPage("settings")}else{_sg=null;setAdminPage(v)}
     _fromMenu=false;$("admPageTitle").textContent=it[0];
   }
-  ADM_MENU.forEach((m,g)=>rail.insertAdjacentHTML("beforeend",'<button data-g="'+g+'" title="'+m.t+'">'+m.i+'</button>'));
-  rail.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ADM_MENU[g].s.length===1&&!/^@/.test(ADM_MENU[g].s[0][1]))go(g,0);else showSub(g,-1)});
+  ADM_MENU.forEach((m,g)=>rail.insertAdjacentHTML("beforeend",'<button data-g="'+g+'" title="'+m.t+'">'+(ADM_ICO[m.t]||m.i)+'</button>'));
+  rail.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ADM_MENU[g].s.length===1&&!/^@(reload|notif|netmg)/.test(ADM_MENU[g].s[0][1]))go(g,0);else showSub(g,-1)});
   const _o=setAdminPage;
   setAdminPage=function(n){
     _o(n);
@@ -5556,6 +5590,220 @@ function renderInvRep(){
   };
 }
 {const _riv=renderAllAdmin;renderAllAdmin=function(){_riv.apply(this,arguments);renderInvRep()}}
+
+
+/* ===== KEEP LOGIN (Android reload) & STOCK IMPORT ===== */
+var SESS_KEY="gp_session_v1",SESS_MS=16*3600*1000;
+function sessSave(u){try{localStorage.setItem(SESS_KEY,JSON.stringify({u:u.u,t:Date.now()}))}catch(e){}}
+function sessClear(){try{localStorage.removeItem(SESS_KEY)}catch(e){}}
+["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(cur&&Date.now()-(window._sst||0)>60000){window._sst=Date.now();sessSave(cur)}},true));
+function sessRestore(){
+  try{
+    const r=JSON.parse(localStorage.getItem(SESS_KEY)||"null");
+    if(!r||Date.now()-r.t>SESS_MS)return sessClear();
+    const u=S.users.find(x=>x.active!==false&&x.u===r.u);if(!u)return sessClear();
+    cur=u;applyShopHeaders();$("loginScreen").classList.add("hidden");
+    if(u.role==="admin")openAdmin("overview");
+    else{openPos();if(!S.shifts.find(x=>x.by===u.u&&!x.closedAt))shiftDlg("open")}
+  }catch(e){console.error(e)}
+}
+function parseCsv(t){
+  t=t.replace(/^\ufeff/,"");const rows=[];let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===","){r.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()!==""))rows.push(r);r=[]}
+    else f+=c}
+  r.push(f);if(r.some(x=>x.trim()!==""))rows.push(r);return rows;
+}
+$("impProds").onclick=()=>$("impProdsFile").click();
+$("impProdsFile").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{stockImportPreview(parseCsv(String(rd.result)))}catch(x){toast("Import error: "+x.message)}};
+  rd.readAsText(f,"utf-8");
+};
+function stockImportPreview(rows){
+  if(rows.length<2)return toast("File-இல் தரவு இல்லை");
+  const H=rows[0].map(x=>x.trim().toLowerCase()),find=re=>H.findIndex(h=>re.test(h));
+  let ix={n:find(/^(item|name|product)/),c:find(/categ|dept/),b:find(/barcode|code/),cost:find(/cost/),p:find(/sell|price|mrp/),st:find(/stock|qty|quantity/),ex:find(/expir|^ex/)};
+  let body=rows.slice(1);
+  if(ix.n<0){ix={n:0,c:1,b:2,cost:3,p:4,st:5,ex:6};body=rows}
+  const g=(r,k)=>ix[k]>=0&&r[ix[k]]!=null?String(r[ix[k]]).trim():"";
+  const recs=body.map(r=>({n:g(r,"n"),c:g(r,"c"),b:g(r,"b"),cost:g(r,"cost"),p:g(r,"p"),st:g(r,"st"),ex:g(r,"ex")})).filter(x=>x.n);
+  if(!recs.length)return toast("பொருள் பெயர்கள் கிடைக்கவில்லை");
+  const find1=x=>S.prods.findIndex(p=>(x.b&&String(p.b||"")===x.b)||(!x.b&&(p.n||"").toLowerCase()===x.n.toLowerCase()));
+  const nUpd=recs.filter(x=>find1(x)>=0).length;
+  showDlg('<h3>⬆ Import Stock</h3><p>'+recs.length+' rows · <b>'+nUpd+'</b> புதுப்பிக்கப்படும் (Barcode/Name match) · <b>'+(recs.length-nUpd)+'</b> புதிய பொருட்கள்</p><div class="row"><button type="button" id="siNo">Cancel</button><button type="button" class="go" id="siOk">Import</button></div>');
+  $("siNo").onclick=()=>dlg.close();
+  $("siOk").onclick=()=>{
+    try{
+      recs.forEach(x=>{
+        const cost=Math.round((parseFloat(x.cost)||0)*100),p=Math.round((parseFloat(x.p)||0)*100),st=x.st===""?undefined:parseInt(x.st,10);
+        const i=find1(x);
+        if(i>=0){const o=S.prods[i];
+          if(x.cost!=="")o.cost=cost;if(x.p!=="")o.p=p;if(x.c)o.c=x.c;if(x.ex)o.ex=x.ex;
+          if(st!=null&&!isNaN(st)){o.st=st;o.bt=[{q:st,ex:o.ex||"",pr:o.p,cost:o.cost}]}}
+        else{
+          const c=x.c||"Other",np={n:x.n,ta:"",b:x.b,cost,p,v:18,c,st:isNaN(st)?undefined:st,ro:5,ex:x.ex||"",aw:30,addedAt:Date.now(),bt:(st!=null&&!isNaN(st))?[{q:st,ex:x.ex||"",pr:p,cost}]:[]};
+          if(!np.b){np.b=genBarcode();np.autoB=true}
+          S.prods.push(np);
+          if(!S.depts.some(d=>d.n===c))S.depts.push({n:c,v:18});
+        }
+      });
+      audit("STOCK_IMPORT",recs.length+" rows imported ("+nUpd+" updated)");
+      save();dlg.close();drawGrid();renderAllAdmin();toast(recs.length+" items import ஆனது");
+    }catch(x){toast("Import error: "+x.message)}
+  };
+}
+
+
+/* ===== NETWORK MARGINS, DEPT SELECT, SRI LANKA GOV FORMS ===== */
+function netMargin(n){return Math.max(0,parseFloat(S.netMargin&&S.netMargin[n])||0)}
+function deptOpts(cur){
+  const names=(S.depts||[]).filter(d=>!isReloadDept(d)).map(d=>d.n);
+  if(cur&&!names.includes(cur))names.push(cur);
+  return names.map(n=>'<option value="'+esc(n)+'"'+(n===cur?" selected":"")+'>'+esc(n)+'</option>').join("");
+}
+function netMarginDlg(){
+  const nets=reloadNets();
+  showDlg('<h3>📱 Network margins</h3><div class="hint">ஒவ்வொரு Network-உம் தரும் margin % இங்கே கொடுக்கவும். Reload விற்பனையில் லாபம் இதன்படி கணக்காகும்.</div>'+
+    nets.map(n=>'<div class="row" style="margin:4px 0"><span style="max-width:110px;font-weight:700">'+esc(n)+'</span><input data-nm="'+esc(n)+'" type="number" step="0.01" inputmode="decimal" value="'+netMargin(n)+'"><small>%</small></div>').join("")+
+    '<h4>＋ புதிய Network</h4><div class="formgrid"><div><label>Name</label><input id="nmName"></div><div><label>Margin %</label><input id="nmMg" type="number" step="0.01" inputmode="decimal"></div><div><label>Opening balance (Rs.)</label><input id="nmBal" type="number" inputmode="decimal"></div></div>'+
+    '<div class="row"><button type="button" onclick="dlg.close()">Close</button><button type="button" class="go" id="nmSave">Save</button></div>');
+  $("nmSave").onclick=()=>{
+    S.netMargin=S.netMargin||{};
+    dlg.querySelectorAll("[data-nm]").forEach(i=>{S.netMargin[i.dataset.nm]=Math.max(0,parseFloat(i.value)||0)});
+    const nn=$("nmName").value.trim();
+    if(nn){const err=rlAddNetwork(nn,Math.round((parseFloat($("nmBal").value)||0)*100));if(err)return toast(err);S.netMargin[nn]=Math.max(0,parseFloat($("nmMg").value)||0)}
+    audit("NET_MARGIN","Network margins updated");save();dlg.close();drawGrid();renderAllAdmin();toast("Network margins சேமிக்கப்பட்டது");
+  };
+}
+{const _rr=renderReloadPanel;renderReloadPanel=function(){
+  _rr.apply(this,arguments);const b=$("reloadCtlBox");
+  if(b&&!$("netMgBtn"))b.insertAdjacentHTML("afterbegin",'<button type="button" class="gold fit" id="netMgBtn" style="margin-bottom:8px">📱 Network margins / ＋ New network</button>');
+  if($("netMgBtn"))$("netMgBtn").onclick=netMarginDlg;
+}}
+const SL_FORMS=[
+ {c:"🛂 கடவுச்சீட்டு · Passport (Immigration)",f:[
+  ["Passport application – Form K-35A (printable)","https://www.immigration.gov.lk/content/files/applications/passport_application.pdf","PDF"],
+  ["Passport application – Form K-35A (downloadable)","https://www.immigration.gov.lk/content/files/applications/application.pdf","PDF"],
+  ["Passport instructions – English","https://www.immigration.gov.lk/content/files/applications/E.pdf","PDF"],
+  ["Passport instructions – தமிழ்","https://www.immigration.gov.lk/content/files/applications/T.pdf","PDF"],
+  ["Passport instructions – සිංහල","https://www.immigration.gov.lk/content/files/applications/S.pdf","PDF"],
+  ["Amendments & alterations – Form O","https://www.immigration.gov.lk/content/files/applications/amendment.pdf","PDF"],
+  ["Children deletion – Form C","https://www.immigration.gov.lk/content/files/applications/child_deletion_application.pdf","PDF"],
+  ["Lost / stolen passport complaint form","https://www.immigration.gov.lk/content/files/applications/complaint_form%20_stolen_and_lost_sri%20lankan_passport.pdf","PDF"],
+  ["Dual citizenship application – Form S","https://www.immigration.gov.lk/content/files/citizenship/DualCIT_Application.pdf","PDF"],
+  ["Visit visa extension – IM 32","https://www.immigration.gov.lk/content/files/visa/vistvisaext.pdf","PDF"],
+  ["All Immigration forms (website)","https://www.immigration.gov.lk/pages_e.php?id=24","Web"]]},
+ {c:"👶 பிறப்புச் சான்றிதழ் · Birth Certificate",f:[
+  ["Registration of birth outside Sri Lanka – Citizenship I","https://www.immigration.gov.lk/content/files/citizenship/birthregistration.pdf","PDF"],
+  ["Birth certificate copy – online (eBMD)","https://online.ebmd.rgd.gov.lk","Web"],
+  ["Registrar General – how to obtain certified copies","https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/obtain-certified-copies-translations","Web"],
+  ["Late / unregistered birth registration","https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth","Web"]]},
+ {c:"📦 சுங்கம் · Customs",f:[
+  ["ASYCUDA access application (stakeholders)","https://www.customs.gov.lk/wp-content/uploads/2021/07/ACCESS-Application-Form-Set-Full.pdf","PDF"],
+  ["Pre-payment account application","https://www.customs.gov.lk/wp-content/uploads/2021/07/prepayment.pdf","PDF"],
+  ["Importers proxy","https://www.customs.gov.lk/wp-content/uploads/2021/07/ImportersProxy.pdf","PDF"],
+  ["Importers acceptance of proxy","https://www.customs.gov.lk/wp-content/uploads/2021/07/Acceptance-of-Importers-Proxy.pdf","PDF"],
+  ["Exporters proxy","https://www.customs.gov.lk/wp-content/uploads/2021/07/Exporters-Proxy1.pdf","PDF"],
+  ["Exporters acceptance of proxy","https://www.customs.gov.lk/wp-content/uploads/2021/07/Acceptance-of-Proxy.pdf","PDF"],
+  ["CUSDEC amendment application","https://www.customs.gov.lk/wp-content/uploads/2026/10/Amendment_Form_2026.pdf","PDF"],
+  ["Web VAT database application – IRD","https://www.customs.gov.lk/wp-content/uploads/2026/01/vat_ird_app_form_new_3.pdf","PDF"],
+  ["CHA renewal form","https://www.customs.gov.lk/wp-content/uploads/2021/06/CHA-Renewal-Form.pdf","PDF"],
+  ["Board resolution sample format","https://www.customs.gov.lk/wp-content/uploads/2021/07/Board-Resolution-Sample-Format-1.docx","DOCX"],
+  ["Importer / exporter registration (e-Registration portal)","https://ereg.customs.gov.lk/registrations/login","Web"],
+  ["All Customs downloads (website)","https://www.customs.gov.lk/downloads","Web"]]},
+ {c:"👷 EPF / ETF",f:[
+  ["EPF – member registration form","https://epf.lk/wp-content/uploads/2025/05/member_registration_form.pdf","PDF"],
+  ["EPF – AMD-1 name / NIC amendment form","https://epf.lk/wp-content/uploads/2026/06/AMD-1-Format.pdf","PDF"],
+  ["EPF – employer forms (Form C…) website","https://epf.lk/","Web"],
+  ["EPF claim forms (K, S) – Dept. of Labour","https://labourdept.gov.lk/?p=3874","Web"],
+  ["ETF Board – e-services & claim forms","https://etfb.lk/e-services/","Web"]]},
+ {c:"💰 வரி · Tax (IRD)",f:[
+  ["IRD – Forms and Returns (all tax forms)","https://www.ird.gov.lk/si/downloads/sitepages/forms.aspx?menuid=1804","Web"],
+  ["IRD – Taxpayer registration (TIN)","https://www.ird.gov.lk/si/eServices/sitepages/Registration.aspx?menuid=180101","Web"]]},
+ {c:"🏢 வணிகப் பதிவு · Business Registration",f:[
+  ["Registrar of Companies – forms (Form 1, 18, 19…)","https://www.drc.gov.lk","Web"],
+  ["eROC – online company filing","https://eroc.drc.gov.lk","Web"]]},
+ {c:"🚗 ஓட்டுநர் உரிமம் · Driving Licence",f:[["Dept. of Motor Traffic – forms & downloads","https://dmt.gov.lk","Web"]]},
+ {c:"🎓 கல்வி · Education",f:[
+  ["O/L & A/L certificate request (online)","https://certificate.doenets.lk/certificate","Web"],
+  ["Dept. of Examinations – applications & forms","https://doenets.lk","Web"]]}
+];
+function dataUrlToBlob(u){const p=u.split(","),m=/:(.*?);/.exec(p[0])[1],b=atob(p[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m})}
+function myFormOpen(f,print){
+  if(f.type==="link")return window.open(f.url,"_blank","noopener");
+  const u=URL.createObjectURL(dataUrlToBlob(f.data));
+  if(print)audit("FORM_PRINT",f.t);
+  if(print&&/^image\//.test(f.mime)){
+    const w=window.open("","_blank");if(!w)return toast("Popup block ஆகியுள்ளது");
+    w.document.write('<html><body style="margin:0"><img src="'+u+'" style="width:100%" onload="setTimeout(function(){print()},300)"></body></html>');w.document.close();
+  }else window.open(u,"_blank");
+}
+function addFormDlg(){
+  const cats=SL_FORMS.map(g=>g.c.split("·").pop().trim()).concat(["Other"]);
+  showDlg('<h3>＋ Add form</h3><div class="formgrid"><div><label>Form name</label><input id="cfN"></div><div><label>Category</label><select id="cfC">'+cats.map(c=>'<option>'+esc(c)+'</option>').join("")+'</select></div><div><label>PDF / Photo file (print செய்ய)</label><input id="cfF" type="file" accept="application/pdf,image/*"></div><div><label>அல்லது Website link</label><input id="cfU" placeholder="https://..."></div></div><div class="row"><button type="button" id="cfNo">Cancel</button><button type="button" class="go" id="cfOk">Save</button></div>');
+  $("cfNo").onclick=govFormsDlg;
+  $("cfOk").onclick=()=>{
+    const t=$("cfN").value.trim();if(!t)return toast("Form பெயர் தேவை");
+    const c=$("cfC").value,file=$("cfF").files[0],url=$("cfU").value.trim();
+    const done=f=>{S.customForms=S.customForms||[];S.customForms.push(Object.assign({id:"CF"+Date.now(),t,cat:c},f));audit("FORM_ADD",t);save();toast("Form சேர்க்கப்பட்டது");govFormsDlg()};
+    if(file){
+      if(file.size>3*1024*1024)return toast("File 3MB-க்கு குறைவாக இருக்க வேண்டும்");
+      const rd=new FileReader();rd.onload=()=>done({type:"file",mime:file.type||"application/pdf",data:rd.result,name:file.name});rd.readAsDataURL(file);
+    }else if(/^https?:\/\//i.test(url))done({type:"link",url});
+    else toast("File அல்லது https:// link கொடுக்கவும்");
+  };
+}
+function govFormsDlg(){
+  const my=S.customForms||[];
+  showDlg('<h3>🏛 Forms</h3><div class="row"><button type="button" class="go" id="cfAdd">＋ Add my own form</button></div><div class="hint">PDF என்றால் தொட்டவுடன் நேரடியாக PDF திறக்கும். Web என்றால் அரசின் அதிகாரப்பூர்வ தளம் திறக்கும்.</div><div style="max-height:60vh;overflow:auto">'+
+    (my.length?'<details open style="margin:6px 0"><summary style="font-weight:700;cursor:pointer;padding:8px 0">⭐ My forms ('+my.length+')</summary>'+my.map(f=>'<div style="display:flex;gap:6px;align-items:center;padding:8px 10px;margin:4px 0;border:1px solid var(--line);border-radius:10px"><span style="flex:1;min-width:0"><b>'+esc(f.t)+'</b><br><small class="muted">'+esc(f.cat)+' · '+(f.type==="link"?"Link":"File")+'</small></span><button type="button" data-cfo="'+f.id+'" style="padding:6px 9px;min-height:auto">Open</button>'+(f.type==="file"?'<button type="button" data-cfp="'+f.id+'" style="padding:6px 9px;min-height:auto">🖨</button>':'')+'<button type="button" data-cfd="'+f.id+'" style="padding:6px 9px;min-height:auto">🗑</button></div>').join("")+'</details>':'')+
+    SL_FORMS.map((g,i)=>'<details'+(i===0&&!my.length?" open":"")+' style="margin:6px 0"><summary style="font-weight:700;cursor:pointer;padding:8px 0">'+g.c+'</summary>'+
+      g.f.map(x=>'<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer" style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;margin:4px 0;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none"><span>'+esc(x[0])+'<br><small class="muted">'+esc(x[1].replace(/^https?:\/\//,"").split("/")[0])+'</small></span><b class="pill '+(x[2]==="Web"?"":"green")+'">'+(x[2]==="Web"?"🌐 Web":"⬇ "+x[2])+'</b></a>').join("")+'</details>').join("")+
+    '</div><div class="row"><button type="button" onclick="dlg.close()">Close</button></div>');
+  $("cfAdd").onclick=addFormDlg;
+  const by=id=>my.find(f=>f.id===id);
+  dlg.querySelectorAll("[data-cfo]").forEach(b=>b.onclick=()=>myFormOpen(by(b.dataset.cfo),false));
+  dlg.querySelectorAll("[data-cfp]").forEach(b=>b.onclick=()=>myFormOpen(by(b.dataset.cfp),true));
+  dlg.querySelectorAll("[data-cfd]").forEach(b=>b.onclick=()=>{const f=by(b.dataset.cfd);askDel('"'+f.t+'" நீக்கவா?',()=>{S.customForms=S.customForms.filter(x=>x.id!==f.id);save();govFormsDlg()})});
+}
+(function(){const a=$("bAlert");if(!a||$("bForms"))return;const b=document.createElement("button");b.id="bForms";b.className=a.className;b.textContent="🏛 Forms";b.onclick=govFormsDlg;a.insertAdjacentElement("afterend",b)})();
+
+
+/* ===== LIVE SCAN CART + CLASSIC ICONS ===== */
+function camCartRender(){
+  const l=$("ccList");if(!l)return;
+  $("ccCount").textContent=items.length+" items";
+  l.innerHTML=items.map((x,i)=>'<div class="cc-ln"><span class="gi" style="width:24px;height:24px"><svg viewBox="0 0 24 24">'+GI.box+'</svg></span><div class="cc-n"><b>'+esc(x.n)+'</b><small>'+money(x.p)+'</small></div><button type="button" data-cm="'+i+'">−</button><span class="q">'+x.q+'</span><button type="button" class="plus" data-cp="'+i+'">+</button></div>').join("")||'<div class="cc-empty">Barcode-ஐ scan செய்யவும்</div>';
+  $("ccTot").textContent="Rs. "+$("total").textContent;
+  l.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{const k=+b.dataset.cm,x=items[k];if(!x)return;x.q-=1;if(x.q<1)items.splice(k,1);sel=items.length-1;draw()});
+  l.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const x=items[+b.dataset.cp];if(x){x.q+=1;draw()}});
+}
+{const _dr=draw;draw=function(){_dr.apply(this,arguments);if(cam.on)camCartRender()}}
+const GI={"download": "<path d=\"M12 3v12\"/><path d=\"M7 11l5 5 5-5\"/><path d=\"M4 20h16\"/>", "upload": "<path d=\"M12 16V4\"/><path d=\"M7 8l5-5 5 5\"/><path d=\"M4 20h16\"/>", "trash": "<path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"M6 7l1 13h10l1-13\"/><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/>", "plus": "<path d=\"M12 5v14\"/><path d=\"M5 12h14\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>", "print": "<path d=\"M7 9V3h10v6\"/><rect x=\"4\" y=\"9\" width=\"16\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18\"/><path d=\"M12 3c3 3 3 15 0 18\"/><path d=\"M12 3c-3 3-3 15 0 18\"/>", "bank": "<path d=\"M3 9l9-5 9 5\"/><path d=\"M5 9v9\"/><path d=\"M9.5 9v9\"/><path d=\"M14.5 9v9\"/><path d=\"M19 9v9\"/><path d=\"M3 20h18\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/>", "camera": "<path d=\"M4 8h3l1.5-2.5h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6\"/><path d=\"M9 12h6\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0112 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 004 0\"/>", "file": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.5\"/><path d=\"M4 18l5-5 4 4 3-3 4 4\"/>", "grid": "<rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1\"/>", "box": "<path d=\"M12 3l8 4v10l-8 4-8-4V7z\"/><path d=\"M4 7l8 4 8-4\"/><path d=\"M12 11v10\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3\"/><path d=\"M12 18.5v3\"/><path d=\"M2.5 12h3\"/><path d=\"M18.5 12h3\"/><path d=\"M5.3 5.3l2.1 2.1\"/><path d=\"M16.6 16.6l2.1 2.1\"/><path d=\"M18.7 5.3l-2.1 2.1\"/><path d=\"M7.4 16.6l-2.1 2.1\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "logout": "<path d=\"M10 4H5v16h5\"/><path d=\"M14 8l4 4-4 4\"/><path d=\"M18 12H9\"/>", "menu": "<path d=\"M4 7h16\"/><path d=\"M4 12h16\"/><path d=\"M4 17h16\"/>"};
+const GI_EMO={"⬇": "download", "⬆": "upload", "🗑": "trash", "＋": "plus", "📱": "phone", "🖨": "print", "🌐": "globe", "🏛": "bank", "⭐": "star", "📷": "camera", "🧾": "receipt", "🔔": "bell"};
+const GI_ID={"bBillImp": "receipt", "bCv": "file", "bPoster": "image", "bDepts": "grid", "bDrw": "box", "bZ": "clock", "bAlert": "bell", "bClear": "trash", "bAdmin": "gear", "bWaApp": "chat", "bOut": "logout", "bForms": "bank", "bMenu": "menu", "bCam": "camera"};
+let _giBusy=false;
+function icoize(){
+  if(_giBusy)return;_giBusy=true;
+  try{
+    Object.keys(GI_ID).forEach(id=>{const b=document.getElementById(id);if(b&&!b.querySelector(".gi")){b.insertAdjacentHTML("afterbegin",'<span class="gi"><svg viewBox="0 0 24 24">'+GI[GI_ID[id]]+'</svg></span>');if(id==="bCam"){const t=[...b.childNodes].find(n=>n.nodeType===3);if(t)t.nodeValue=""}}});
+    document.querySelectorAll("button,summary,h2,h3,.pill").forEach(e=>{
+      if(e.closest(".rail"))return;
+      const t=e.firstChild;if(!t||t.nodeType!==3)return;
+      const v=t.nodeValue.replace(/^\s+/,""),k=Object.keys(GI_EMO).find(x=>v.startsWith(x));
+      if(!k)return;
+      const w=document.createElement("span");w.className="gi";w.innerHTML='<svg viewBox="0 0 24 24">'+GI[GI_EMO[k]]+'</svg>';
+      t.nodeValue=v.slice(k.length).replace(/^\uFE0F?\s*/,"");e.insertBefore(w,t);
+    });
+  }finally{_giBusy=false}
+}
+new MutationObserver(()=>{if(icoize._t)return;icoize._t=requestAnimationFrame(()=>{icoize._t=0;icoize()})}).observe(document.body,{childList:true,subtree:true});
+icoize();
 
 
 /* ===== SHELF POSTER DESIGNER, AUTO-EXPIRE & SHELF ALERTS ===== */
@@ -6038,6 +6286,12 @@ function createQuickProduct(o){
   return S.prods.length-1;
 }
 function quickAddOnScan(raw){
+  if(!hasPerm("items"))return toast("இந்த பொருள் System-இல் இல்லை · Items அனுமதி இல்லை");
+  const isCode=/\d/.test(raw)&&raw.length>=6&&!/\s/.test(raw);
+  itemDlg(-1,isCode?raw:"",idx=>addProd(idx));
+  if(!isCode&&$("an"))$("an").value=raw;
+}
+function quickAddOnScanOld(raw){
   if(!hasPerm("items"))return toast("இந்த பொருள் System-இல் இல்லை · Items அனுமதி இல்லை");
   const isCode=/\d/.test(raw)&&raw.length>=6&&!/\s/.test(raw);
   const depts=[...new Set([...(S.depts||[]).map(d=>d.n),...S.prods.map(p=>p.c).filter(Boolean)])];
@@ -6850,10 +7104,11 @@ function camLoadLib(){
 function camHandle(code){
   code=String(code||"").trim();if(!code)return;
   const now=Date.now();
-  if(cam.busy||(code===cam.last&&now-cam.lastAt<2200))return;
+  if(cam.busy||(code===cam.last&&now-cam.lastAt<1600))return;
   cam.last=code;cam.lastAt=now;cam.busy=true;
   const sc=$("scan");sc.value=code;
   try{doScan()}catch(e){console.error(e)}
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   const st=$("camStatus");if(st)st.textContent="Scanned: "+code;
   // wait while any dialog (e.g. new item) is open, then resume
   const free=()=>{if(dlg.open){setTimeout(free,400)}else{setTimeout(()=>{cam.busy=false},500)}};
@@ -6870,9 +7125,13 @@ async function camOpen(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFallbackDlg("insecure");return}
   cam.on=true;cam.busy=false;cam.last="";
   const sheet=document.createElement("div");sheet.id="camSheet";sheet.className="cam-sheet";
-  sheet.innerHTML=`<div class="cam-view" id="camView"></div><div class="cam-bar"><span id="camStatus">Barcode-ஐ கேமராவின் முன் காட்டவும்</span><button type="button" id="camTorch" class="hidden">Torch</button><button type="button" id="camClose">Close</button></div>`;
+  sheet.innerHTML=`<div class="cam-view" id="camView"></div><div class="cam-bar"><span id="camStatus">Barcode-ஐ கேமராவின் முன் காட்டவும்</span><button type="button" id="camTorch" class="hidden">Torch</button><button type="button" id="camClose">Close</button></div><div class="cam-cart"><div class="cc-head"><div><b>Current Active Order</b><small id="ccCount">0 items</small></div><button type="button" id="ccClr" aria-label="Clear">🗑</button></div><div id="ccList" class="cc-list"></div><div class="cc-foot"><div class="cc-tot">Total<b id="ccTot">Rs. 0.00</b></div><button type="button" id="ccCard">Card</button><button type="button" id="ccPay">Take payment</button></div></div>`;
   document.body.appendChild(sheet);
   $("camClose").onclick=camStop;
+  $("ccClr").onclick=()=>{if(!items.length)return;askDel("Bill-ஐ clear செய்யவா?",()=>{$("bClear").click();camCartRender()})};
+  const camPay=m=>{if(!items.length)return toast("Bill-இல் பொருள் இல்லை");camStop();invoiceMode?finalizeInvoice():payConfirm(m)};
+  $("ccPay").onclick=()=>camPay("Cash");$("ccCard").onclick=()=>camPay("Card");
+  camCartRender();
   try{
     const native=("BarcodeDetector" in window);
     let fmts=null;if(native&&BarcodeDetector.getSupportedFormats){try{fmts=await BarcodeDetector.getSupportedFormats()}catch(e){}}
@@ -8172,6 +8431,7 @@ applyLang();
 expBar();
 updateWaBadge();
 showLogin();
+sessRestore();
 </script>
 </body>
 </html>
