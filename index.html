@@ -2749,7 +2749,9 @@ if($("bInstall"))$("bInstall").onclick=async()=>{
   showDlg(`<h3>📲 ${_t("Install on iPhone / iPad","iPhone / iPad-இல் Install")}</h3><ol style="line-height:1.8;padding-left:20px"><li>${_t("Open this page in Safari","இந்தப் பக்கத்தை Safari-இல் திறக்கவும்")}</li><li>${_t("Tap the Share button","Share பொத்தானை அழுத்தவும்")} (⬆︎)</li><li>${_t("Choose “Add to Home Screen”","“Add to Home Screen” தேர்வு செய்யவும்")}</li></ol><div class="row"><button type="button" onclick="dlg.close()">OK</button></div>`);
 };
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{try{r.update()}catch(e){}}).catch(()=>{}));
+  const _hadSW=!!navigator.serviceWorker.controller;let _swR=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(_hadSW&&!_swR){_swR=true;location.reload()}});
 }
 refreshInstallBtn();
 
@@ -5548,7 +5550,7 @@ const ADM_MENU=[
  {i:"🏠",t:"Dashboard",s:[["Overview","overview"]]},
  {i:"🛒",t:"Sales & Reports",s:[["Bills & Profit Report","sales"],["Invoices Issued","invrep"],["Tax & Payment Report","taxrep"]]},
  {i:"📦",t:"Stock",s:[["Items, Batch & Profit","products"],["Promotions & Offers","promos"]]},
- {i:"👥",t:"Customers & Credits",s:[["Customers & Credit Balance","customers"],["Credit limit & Loyalty rules","settings:credit"],["Reload & default credit limit","@reload"],["Network margins (Dialog/Airtel...)","@netmg"]]},
+ {i:"👥",t:"Customers & Credits",s:[["Customers & Credit Balance","customers"],["Credit limit & Loyalty rules","settings:credit"],["Reload & default credit limit","@reload"]]},
  {i:"🧑‍💼",t:"Staff",s:[["Cashiers & Shifts","cashiers"],["Staff Salary & Maint.","staffmaint"]]},
  {i:"🧾",t:"Bill & Invoice Settings",s:[["Invoice template & terms","settings:invoice"],["Bill PDF template","settings:billpdf"],["Customer details & refund rules","settings:custbill"]]},
  {i:"📜",t:"Audit",s:[["Audit Log","audit"],["Alerts","@notif"]]},
@@ -5586,7 +5588,6 @@ function applySg(){
   function go(g,k){
     const it=ADM_MENU[g].s[k],v=it[1];showSub(g,k);
     if(v==="@forms")return govFormsDlg();
-    if(v==="@netmg")return netMarginDlg();
     if(v==="@reload")return reloadDashDlg(false);
     if(v==="@notif")return $("admNotif").click();
     _fromMenu=true;
@@ -5594,7 +5595,7 @@ function applySg(){
     _fromMenu=false;$("admPageTitle").textContent=it[0];
   }
   ADM_MENU.forEach((m,g)=>rail.insertAdjacentHTML("beforeend",'<button data-g="'+g+'" title="'+m.t+'">'+(ADM_ICO[m.t]||m.i)+'</button>'));
-  rail.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ADM_MENU[g].s.length===1&&!/^@(reload|notif|netmg)/.test(ADM_MENU[g].s[0][1]))go(g,0);else showSub(g,-1)});
+  rail.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(ADM_MENU[g].s.length===1&&!/^@(reload|notif)/.test(ADM_MENU[g].s[0][1]))go(g,0);else showSub(g,-1)});
   const _o=setAdminPage;
   setAdminPage=function(n){
     _o(n);
@@ -5693,24 +5694,32 @@ function deptOpts(cur){
   if(cur&&!names.includes(cur))names.push(cur);
   return names.map(n=>'<option value="'+esc(n)+'"'+(n===cur?" selected":"")+'>'+esc(n)+'</option>').join("");
 }
-function netMarginDlg(){
-  const nets=reloadNets();
-  showDlg('<h3>📱 Network margins</h3><div class="hint">ஒவ்வொரு Network-உம் தரும் margin % இங்கே கொடுக்கவும். Reload விற்பனையில் லாபம் இதன்படி கணக்காகும்.</div>'+
-    nets.map(n=>'<div class="row" style="margin:4px 0"><span style="max-width:110px;font-weight:700">'+esc(n)+'</span><input data-nm="'+esc(n)+'" type="number" step="0.01" inputmode="decimal" value="'+netMargin(n)+'"><small>%</small></div>').join("")+
-    '<h4>＋ புதிய Network</h4><div class="formgrid"><div><label>Name</label><input id="nmName"></div><div><label>Margin %</label><input id="nmMg" type="number" step="0.01" inputmode="decimal"></div><div><label>Opening balance (Rs.)</label><input id="nmBal" type="number" inputmode="decimal"></div></div>'+
-    '<div class="row"><button type="button" onclick="dlg.close()">Close</button><button type="button" class="go" id="nmSave">Save</button></div>');
-  $("nmSave").onclick=()=>{
-    S.netMargin=S.netMargin||{};
-    dlg.querySelectorAll("[data-nm]").forEach(i=>{S.netMargin[i.dataset.nm]=Math.max(0,parseFloat(i.value)||0)});
-    const nn=$("nmName").value.trim();
-    if(nn){const err=rlAddNetwork(nn,Math.round((parseFloat($("nmBal").value)||0)*100));if(err)return toast(err);S.netMargin[nn]=Math.max(0,parseFloat($("nmMg").value)||0)}
-    audit("NET_MARGIN","Network margins updated");save();dlg.close();drawGrid();renderAllAdmin();toast("Network margins சேமிக்கப்பட்டது");
+
+/* ===== ONE add-network form + reload dashboard (POS) same as admin ===== */
+function addNetworkDlg(done){
+  if(!cur||cur.role!=="admin")return toast("Admin அனுமதி தேவை");
+  showDlg('<h3>＋ Add network</h3><div class="formgrid"><div><label>Network name</label><input id="anName" placeholder="e.g. Mobitel"></div><div><label>Balance now (Rs.)</label><input id="anBal" type="number" step="0.01" placeholder="0"></div><div><label>Low-balance alert (Rs.)</label><input id="anMin" type="number" step="1" value="1000"></div><div><label>Margin % (network தரும் commission)</label><input id="anMg" type="number" step="0.01" placeholder="0"></div></div><div class="row"><button type="button" id="anNo">Cancel</button><button type="button" class="gold" id="anOk">＋ Add network</button></div>');
+  $("anNo").onclick=()=>dlg.close();
+  $("anOk").onclick=()=>{
+    const nm=$("anName").value.trim();
+    const err=rlAddNetwork(nm,Math.round((parseFloat($("anBal").value)||0)*100),Math.round((parseFloat($("anMin").value)||0)*100));
+    if(err)return toast(err);
+    S.netMargin=S.netMargin||{};S.netMargin[nm]=Math.max(0,parseFloat($("anMg").value)||0);
+    save();dlg.close();try{drawGrid()}catch(e){}toast("Network added");if(done)done();
   };
 }
-{const _rr=renderReloadPanel;renderReloadPanel=function(){
-  _rr.apply(this,arguments);const b=$("reloadCtlBox");
-  if(b&&!$("netMgBtn"))b.insertAdjacentHTML("afterbegin",'<button type="button" class="gold fit" id="netMgBtn" style="margin-bottom:8px">📱 Network margins / ＋ New network</button>');
-  if($("netMgBtn"))$("netMgBtn").onclick=netMarginDlg;
+{const _rd=reloadDashDlg;reloadDashDlg=function(auto){
+  _rd.apply(this,arguments);
+  dlg.querySelectorAll("[data-rdset]").forEach(inp=>{
+    const n=inp.dataset.rdset,row=inp.closest(".ln");if(!row)return;
+    row.style.gridTemplateColumns="1fr 1fr 1fr 1fr";
+    row.insertAdjacentHTML("beforeend",'<div><label>Margin %</label><input type="number" step="0.01" data-rdmg="'+esc(n)+'" value="'+netMargin(n)+'"></div>');
+  });
+  const sv=$("rdSave");if(!sv)return;
+  const old=sv.onclick;
+  sv.onclick=()=>{S.netMargin=S.netMargin||{};dlg.querySelectorAll("[data-rdmg]").forEach(i=>{S.netMargin[i.dataset.rdmg]=Math.max(0,parseFloat(i.value)||0)});old()};
+  sv.parentElement.insertAdjacentHTML("beforebegin",'<div class="row"><button type="button" class="gold fit" id="rdAddNet">＋ Add network</button></div>');
+  $("rdAddNet").onclick=()=>addNetworkDlg(()=>reloadDashDlg(false));
 }}
 const SL_FORMS=[
  {c:"🛂 கடவுச்சீட்டு · Passport (Immigration)",f:[
@@ -7455,21 +7464,17 @@ function renderReloadPanel(){
   const alerts=rlLowList();
   box.innerHTML=(alerts.length?`<div class="hint" style="color:#fca5a5;border-color:#ef4444"><b>Recharge needed:</b> ${alerts.map(x=>`${esc(x.net)} ${money(x.bal)} (min ${money(x.min)})`).join(" · ")} <button type="button" class="fit" id="rlAdmSend" style="margin-left:8px">Send WhatsApp</button></div>`:"")+
   `<label>Admin WhatsApp number (alerts)</label><input id="rlAdminWa" value="${esc(S.adminWa||"")}" placeholder="94771234567">`+
-  `<table class="dr-tbl"><thead><tr><th>Network</th><th>Balance</th><th>Today sales</th><th>Min alert (Rs.)</th><th>Recharge + (Rs.)</th></tr></thead><tbody>`+
-  nets.map(n=>{const r=rows.find(x=>x.net===n)||{sales:0};return`<tr><td><b>${esc(n)}</b></td><td>${money(getReloadBalance(n))}</td><td>${money(r.sales)}</td><td><input type="number" step="1" data-rlmin="${esc(n)}" value="${(rlMin(n)/100).toFixed(0)}" style="width:100px"></td><td><div class="row" style="margin:0;flex-wrap:nowrap"><input type="number" step="0.01" data-rladd="${esc(n)}" style="width:110px" placeholder="0"><button type="button" class="fit" data-rladdbtn="${esc(n)}">Add</button></div></td></tr>`}).join("")+`</tbody></table>`+
+  `<table class="dr-tbl"><thead><tr><th>Network</th><th>Balance</th><th>Today sales</th><th>Min alert (Rs.)</th><th>Margin %</th><th>Recharge + (Rs.)</th></tr></thead><tbody>`+
+  nets.map(n=>{const r=rows.find(x=>x.net===n)||{sales:0};return`<tr><td><b>${esc(n)}</b></td><td>${money(getReloadBalance(n))}</td><td>${money(r.sales)}</td><td><input type="number" step="1" data-rlmin="${esc(n)}" value="${(rlMin(n)/100).toFixed(0)}" style="width:100px"></td><td><input type="number" step="0.01" data-rlmg="${esc(n)}" value="${netMargin(n)}" style="width:80px"></td><td><div class="row" style="margin:0;flex-wrap:nowrap"><input type="number" step="0.01" data-rladd="${esc(n)}" style="width:110px" placeholder="0"><button type="button" class="fit" data-rladdbtn="${esc(n)}">Add</button></div></td></tr>`}).join("")+`</tbody></table>`+
   `<div class="row"><button type="button" class="primary" id="rlSaveSet">Save settings</button></div>`+
-  `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>＋ Add a new network</b><div class="formgrid" style="margin-top:6px"><div><label>Network name</label><input id="rlNewName" placeholder="e.g. Mobitel"></div><div><label>Balance now (Rs.)</label><input id="rlNewBal" type="number" step="0.01" placeholder="0"></div><div><label>Low-balance alert (Rs.)</label><input id="rlNewMin" type="number" step="1" value="1000"></div></div><div class="row"><button type="button" class="gold fit" id="rlNewBtn">＋ Add network</button></div></div>`;
-  $("rlNewBtn").onclick=()=>{
-    if(!cur||cur.role!=="admin")return toast("Admin அனுமதி தேவை");
-    const err=rlAddNetwork($("rlNewName").value,Math.round((parseFloat($("rlNewBal").value)||0)*100),Math.round((parseFloat($("rlNewMin").value)||0)*100));
-    if(err)return toast(err);
-    save();drawGrid();toast("Network added");renderReloadPanel();
-  };
+  `<div class="row" style="margin-top:12px"><button type="button" class="gold fit" id="rlNewBtn">＋ Add network</button></div>`;
+  $("rlNewBtn").onclick=()=>addNetworkDlg(()=>renderReloadPanel());
   const sa=$("rlAdmSend");if(sa)sa.onclick=()=>rlSendAdmin(alerts);
   $("rlSaveSet").onclick=()=>{
     if(!cur||cur.role!=="admin")return toast("Admin அனுமதி தேவை");
     S.adminWa=$("rlAdminWa").value.trim();S.reloadMin=S.reloadMin||{};
     box.querySelectorAll("[data-rlmin]").forEach(i=>{S.reloadMin[i.dataset.rlmin]=Math.round((parseFloat(i.value)||0)*100)});
+    S.netMargin=S.netMargin||{};box.querySelectorAll("[data-rlmg]").forEach(i=>{S.netMargin[i.dataset.rlmg]=Math.max(0,parseFloat(i.value)||0)});
     save();toast("சேமிக்கப்பட்டது");rlCheckLow();renderReloadPanel();
   };
   box.querySelectorAll("[data-rladdbtn]").forEach(b=>b.onclick=()=>{
