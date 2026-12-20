@@ -1,6 +1,6 @@
 {
- "version": "2026-12-16.1",
- "date": "2026-12-16",
+ "version": "2026-12-19.1",
+ "date": "2026-12-19",
  "operators": {
   "Dialog": [
    {
@@ -222,6 +222,17 @@
     "days": 7,
     "act": "#678# / MyDialog",
     "note": "Add-on"
+   },
+   {
+    "name": "Call Blaster 198",
+    "cat": "Voice",
+    "price": 198,
+    "data": "",
+    "voice": "250 any-net min",
+    "sms": "250 any-net",
+    "days": 30,
+    "act": "#678# / MyDialog / reload",
+    "note": ""
    },
    {
     "name": "Call Blaster 298",
@@ -809,6 +820,28 @@
     "note": "New Youth (new SIMs)"
    },
    {
+    "name": "New Youth 1288 (5G Xtreme)",
+    "cat": "Combo",
+    "price": 1288,
+    "data": "30GB (1GB/day, data rollover)",
+    "voice": "Unlimited any-net",
+    "sms": "1000 Airtel-to-any",
+    "days": 30,
+    "act": "Reload / My Airtel App",
+    "note": "New Youth; TRC/D/ST/26/06"
+   },
+   {
+    "name": "New Youth 398",
+    "cat": "Combo",
+    "price": 398,
+    "data": "7GB (1GB/day, data rollover)",
+    "voice": "Unlimited any-net",
+    "sms": "250 Airtel-to-any",
+    "days": 7,
+    "act": "Reload / My Airtel App",
+    "note": "New Youth; TRC/D/ST/26/06"
+   },
+   {
     "name": "Social Media Plan 498",
     "cat": "Social",
     "price": 498,
@@ -831,15 +864,37 @@
     "note": "Verify apps in app"
    },
    {
-    "name": "Social Media Plan 109",
-    "cat": "Social",
+    "name": "Anytime Data 109",
+    "cat": "Data",
     "price": 109,
-    "data": "Unlimited social SD",
+    "data": "5GB anytime",
     "voice": "",
     "sms": "",
     "days": 7,
-    "act": "Reload / My Airtel App",
-    "note": "Verify apps in app"
+    "act": "Reload / *109# / My Airtel App",
+    "note": "New Youth (new SIMs)"
+   },
+   {
+    "name": "Voice Plan 198",
+    "cat": "Voice",
+    "price": 198,
+    "data": "",
+    "voice": "250 any-net min",
+    "sms": "250 Airtel-to-any",
+    "days": 30,
+    "act": "Reload / *198# / My Airtel App",
+    "note": ""
+   },
+   {
+    "name": "Anytime Data 405",
+    "cat": "Data",
+    "price": 405,
+    "data": "5GB anytime",
+    "voice": "",
+    "sms": "",
+    "days": 30,
+    "act": "Reload / *550# / My Airtel App",
+    "note": ""
    },
    {
     "name": "First Time Reload Pack A 101",
@@ -1152,6 +1207,39 @@
     "note": ""
    },
    {
+    "name": "Anytime Data 715",
+    "cat": "Data",
+    "price": 715,
+    "data": "10.5GB",
+    "voice": "",
+    "sms": "",
+    "days": 30,
+    "act": "Reload / *131# / Hutch App",
+    "note": ""
+   },
+   {
+    "name": "Anytime Data 1021",
+    "cat": "Data",
+    "price": 1021,
+    "data": "15.75GB",
+    "voice": "",
+    "sms": "",
+    "days": 30,
+    "act": "Reload / *131# / Hutch App",
+    "note": ""
+   },
+   {
+    "name": "Anytime Data 1228",
+    "cat": "Data",
+    "price": 1228,
+    "data": "21GB",
+    "voice": "",
+    "sms": "",
+    "days": 30,
+    "act": "Reload / *131# / Hutch App",
+    "note": ""
+   },
+   {
     "name": "Any-Net Combo 98",
     "cat": "Combo",
     "price": 98,
@@ -1185,6 +1273,17 @@
     "note": ""
    },
    {
+    "name": "Unlimited Any-Net Calls 189",
+    "cat": "Combo",
+    "price": 189,
+    "data": "1GB",
+    "voice": "Unlimited any-net",
+    "sms": "125 any-net",
+    "days": 7,
+    "act": "Reload / *141# / Hutch App",
+    "note": ""
+   },
+   {
     "name": "Unlimited Calling & Data Quota 999",
     "cat": "Combo",
     "price": 999,
@@ -1193,6 +1292,17 @@
     "sms": "500",
     "days": 30,
     "act": "Reload / Hutch App",
+    "note": ""
+   },
+   {
+    "name": "Unlimited Any-Net Calls 599",
+    "cat": "Combo",
+    "price": 599,
+    "data": "3GB",
+    "voice": "Unlimited any-net",
+    "sms": "500 any-net",
+    "days": 30,
+    "act": "Reload / *141# / Hutch App",
     "note": ""
    },
    {

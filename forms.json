@@ -1,0 +1,1747 @@
+{
+ "version": "2026-12-19.1",
+ "date": "2026-12-19",
+ "categories": [
+  "Agriculture",
+  "Birth, Marriage & Death",
+  "Company Registration",
+  "Consumer Affairs",
+  "Courts / Legal Aid",
+  "Customs",
+  "Divisional Secretariat",
+  "Driving Licence & Vehicle",
+  "Education",
+  "Elections & Voter Registration",
+  "Environment",
+  "Fisheries",
+  "Foreign Employment",
+  "Health",
+  "Investment",
+  "Labour & EPF/ETF",
+  "Land",
+  "National Identity Card",
+  "Passport & Visa",
+  "Pensions",
+  "Police",
+  "Postal Services",
+  "Samurdhi / Welfare",
+  "Standards",
+  "Tax",
+  "Telecom Licence",
+  "Universities"
+ ],
+ "forms": [
+  {
+   "nameEn": "Application for ASTA Training with Guidelines",
+   "nameTa": "வழிகாட்டல்களுடன் ASTA பயிற்சிக்கான விண்ணப்பம்",
+   "dept": "Department of Agriculture – Registrar of Pesticides",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/rop-downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for New Registration of Pesticides",
+   "nameTa": "பீடைநாசினிகளின் புதிய பதிவுக்கான விண்ணப்பம்",
+   "dept": "Department of Agriculture – Registrar of Pesticides",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/rop-downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Pest Control Service Licence",
+   "nameTa": "பீடைக் கட்டுப்பாட்டுச் சேவை உரிமத்திற்கான விண்ணப்பம்",
+   "dept": "Department of Agriculture – Registrar of Pesticides",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/rop-downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Pesticide Re-registration (RP/RE-REG/General/01)",
+   "nameTa": "பீடைநாசினி மீள்பதிவுக்கான விண்ணப்பம் (RP/RE-REG/General/01)",
+   "dept": "Department of Agriculture – Registrar of Pesticides",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/rop-downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application to Register as a Pesticides Seller with Guidelines (RP-05-A)",
+   "nameTa": "வழிகாட்டல்களுடன் பீடைநாசினி விற்பனையாளராகப் பதிவு செய்வதற்கான விண்ணப்பம் (RP-05-A)",
+   "dept": "Department of Agriculture – Registrar of Pesticides",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/rop-downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "National Plant Quarantine Service – Import Permit Applications for Seeds and Planting Materials",
+   "nameTa": "தேசிய தாவரத் தனிமைப்படுத்தல் சேவை – விதைகள் மற்றும் நடுகைப் பொருட்களுக்கான இறக்குமதி அனுமதிப்பத்திர விண்ணப்பங்கள்",
+   "dept": "Department of Agriculture – NPQS",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/npqs-import-procedure/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Registration of A – Suppliers in the Department of Agriculture for the Year 2027 (Application Form)",
+   "nameTa": "விவசாயத் திணைக்களத்தில் 2027 ஆம் ஆண்டிற்கான A – வழங்குநர்கள் பதிவு (விண்ணப்பப் படிவம்)",
+   "dept": "Department of Agriculture",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/supplier-registration/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Registration of B – Service Suppliers in the Department of Agriculture for the Year 2027 (Application Form)",
+   "nameTa": "விவசாயத் திணைக்களத்தில் 2027 ஆம் ஆண்டிற்கான B – சேவை வழங்குநர்கள் பதிவு (விண்ணப்பப் படிவம்)",
+   "dept": "Department of Agriculture",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/supplier-registration/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Registration of Contractors for Civil Construction and Maintenance Works of the Department of Agriculture 2027 (Application Form)",
+   "nameTa": "விவசாயத் திணைக்களத்தின் சிவில் கட்டுமானம் மற்றும் பராமரிப்புப் பணிகளுக்கான ஒப்பந்தக்காரர்கள் பதிவு 2027 (விண்ணப்பப் படிவம்)",
+   "dept": "Department of Agriculture",
+   "category": "Agriculture",
+   "url": "https://doa.gov.lk/supplier-registration/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Birth Registration",
+   "nameTa": "பிறப்புப் பதிவு",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/birth-registration",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Birth Registration Form (CR01)",
+   "nameTa": "பிறப்புப் பதிவுப் படிவம் (CR01)",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/images/application/civil/CR01.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Birth Report by Grama Niladhari (Form B23)",
+   "nameTa": "கிராம உத்தியோகத்தர் பிறப்பு அறிக்கை (படிவம் B23)",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/images/application/civil/B23.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Death Registration",
+   "nameTa": "இறப்புப் பதிவு",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/death/death-registration",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Death Registration Form (CR02)",
+   "nameTa": "இறப்புப் பதிவுப் படிவம் (CR02)",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/images/application/civil/deathCR2.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Marriage Registration",
+   "nameTa": "திருமணப் பதிவு",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/marriage/marriage-registration",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Notice of Marriage (Form B100)",
+   "nameTa": "திருமண அறிவிப்பு (படிவம் B100)",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/images/pdf/marriage/b100.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Registration of Unregistered / Late Birth",
+   "nameTa": "பதிவு செய்யப்படாத / தாமதமான பிறப்புப் பதிவு",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/index.php/en/services/civil-registration/birth/registration-of-unregistered-birth",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Request Certified Copies of Birth, Marriage and Death Certificates Online (eBMD)",
+   "nameTa": "பிறப்பு, திருமணம் மற்றும் இறப்புச் சான்றிதழ்களின் உறுதிப்படுத்தப்பட்ட பிரதிகளை இணையத்தில் கோருதல் (eBMD)",
+   "dept": "Registrar General's Department",
+   "category": "Birth, Marriage & Death",
+   "url": "https://rgd.gov.lk/web/index.php/en/e-services/e-bmd/request-certified-copies-of-birth-marriage-and-death-certificates-online",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 1 / Form 5 - Company Incorporation (eROC system-generated forms)",
+   "nameTa": "படிவம் 1 / 5 - நிறுவனப் பதிவு (eROC)",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 10 - Certificate of Charge Created by the Company",
+   "nameTa": "படிவம் 10 - நிறுவனம் உருவாக்கிய பொறுப்புச் சான்றிதழ்",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 13 - Notice of Change of Registered Office Address",
+   "nameTa": "படிவம் 13 - பதிவு அலுவலக முகவரி மாற்ற அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 15 - Annual Return of a Company",
+   "nameTa": "படிவம் 15 - நிறுவன ஆண்டு அறிக்கை",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 15A - Annual Return of a Company Limited by Guarantee",
+   "nameTa": "படிவம் 15A - உத்தரவாதத்தால் வரையறுக்கப்பட்ட நிறுவன ஆண்டு அறிக்கை",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 16 - Notice of Location of Accounting Records",
+   "nameTa": "படிவம் 16 - கணக்குப் பதிவுகள் இருக்கும் இட அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 17 - Notice of Adoption or Change of Balance Sheet Date",
+   "nameTa": "படிவம் 17 - ஐந்தொகை திகதி மாற்ற அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 18 - Consent and Certificate of Director",
+   "nameTa": "படிவம் 18 - இயக்குநர் ஒப்புதல் மற்றும் சான்றிதழ்",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 19 - Consent and Certificate of Secretary",
+   "nameTa": "படிவம் 19 - செயலாளர் ஒப்புதல் மற்றும் சான்றிதழ்",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 20 - Notice of Change of Director/Secretary",
+   "nameTa": "படிவம் 20 - இயக்குநர் / செயலாளர் மாற்ற அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 3 - Notice of Change of Name",
+   "nameTa": "படிவம் 3 - பெயர் மாற்ற அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 39 - Notice of a Special Resolution",
+   "nameTa": "படிவம் 39 - விசேட தீர்மான அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 40 - Application for Registration of an Existing Company",
+   "nameTa": "படிவம் 40 - ஏற்கனவே உள்ள நிறுவனப் பதிவு விண்ணப்பம்",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 6 - Notice of Issue of Shares",
+   "nameTa": "படிவம் 6 - பங்கு வழங்கல் அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 8 - Notice of Reduction of Stated Capital",
+   "nameTa": "படிவம் 8 - கூறப்பட்ட மூலதனக் குறைப்பு அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Form 9 - Notice of Acquisition or Redemption of Own Shares",
+   "nameTa": "படிவம் 9 - சொந்தப் பங்குகளைப் பெறுதல் / மீட்டல் அறிவிப்பு",
+   "dept": "Registrar of Companies",
+   "category": "Company Registration",
+   "url": "http://www.drc.gov.lk/en/?page_id=1998",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Compliance & Enforcement Division - Consumer Complaints Unit",
+   "nameTa": "இணக்கம் மற்றும் அமலாக்கப் பிரிவு - நுகர்வோர் முறைப்பாட்டு அலகு",
+   "dept": "Consumer Affairs Authority",
+   "category": "Consumer Affairs",
+   "url": "http://www.consumeraffairs.gov.lk/index.php?option=com_content&view=article&id=123:compliance-enforcement-division-ta&catid=84&lang=en",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Consumer Complaint - How to Make a Written Complaint",
+   "nameTa": "நுகர்வோர் முறைப்பாடு - எழுத்து மூலம் முறைப்பாடு செய்வது எப்படி",
+   "dept": "Consumer Affairs Authority",
+   "category": "Consumer Affairs",
+   "url": "https://caa.gov.Lk/web/index.php?option=com_content&view=article&id=75&Itemid=496&lang=en",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Price Increase Application for Specified Items (Section 18)",
+   "nameTa": "குறிப்பிட்ட பொருட்களின் விலை அதிகரிப்பு விண்ணப்பம்",
+   "dept": "Consumer Affairs Authority",
+   "category": "Consumer Affairs",
+   "url": "https://caa.gov.Lk/web/index.php?option=com_content&view=article&id=75&Itemid=496&lang=en",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Legal Aid Commission of Sri Lanka – Legal Aid for Deserving Persons",
+   "nameTa": "இலங்கை சட்ட உதவி ஆணைக்குழு – தகுதியுள்ள நபர்களுக்கான சட்ட உதவி",
+   "dept": "Legal Aid Commission / Ministry of Justice",
+   "category": "Courts / Legal Aid",
+   "url": "https://www.moj.gov.lk/index.php/en/component/content'/?id=2%27&view=category%27&Itemid=101&start=70",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Mediation Process – Application to a Mediation Board to Settle a Dispute",
+   "nameTa": "மத்தியஸ்த செயல்முறை – பிணக்கைத் தீர்ப்பதற்கு மத்தியஸ்த சபைக்கான விண்ணப்பம்",
+   "dept": "Mediation Boards Commission",
+   "category": "Courts / Legal Aid",
+   "url": "https://mediation.gov.lk/en/mediation-programme/overview/mediation-process/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Set of Forms 4 – Application for Admission and Enrolment as an Attorney-at-Law of the Supreme Court",
+   "nameTa": "படிவங்கள் தொகுதி 4 – உயர் நீதிமன்ற சட்டத்தரணியாக அனுமதி மற்றும் பதிவுக்கான விண்ணப்பம்",
+   "dept": "Sri Lanka Law College / Supreme Court",
+   "category": "Courts / Legal Aid",
+   "url": "https://www.sllc.ac.lk/uploaded_docs/downloads/1724654702_Set_of_forms_4.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Supreme Court – How to File / Institute an Action and Obtain Certified Copies (Motions)",
+   "nameTa": "உயர் நீதிமன்றம் – வழக்கைத் தாக்கல் செய்வது / தொடங்குவது மற்றும் உறுதிப்படுத்தப்பட்ட பிரதிகளைப் பெறுவது எப்படி (மனுக்கள்)",
+   "dept": "Supreme Court of Sri Lanka",
+   "category": "Courts / Legal Aid",
+   "url": "https://supremecourt.lk/frequently-asked-questions/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Manufacture-In-Bond Scheme",
+   "nameTa": "பிணைப்பில் உற்பத்தி திட்ட விண்ணப்பம்",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/wp-content/uploads/2026/06/Application-MIB-PIB.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Customs Downloads - Importer/Exporter Registration, ASYCUDA & Application Forms",
+   "nameTa": "சுங்கப் பதிவிறக்கங்கள் - இறக்குமதியாளர் / ஏற்றுமதியாளர் பதிவு",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/downloads/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Exporting Goods - Registration & Export CusDec Procedure",
+   "nameTa": "பொருட்கள் ஏற்றுமதி - பதிவு மற்றும் சுங்க அறிவிப்பு",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/services/exporting-goods/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Import CusDec Amendment Form",
+   "nameTa": "இறக்குமதி சுங்க அறிவிப்பு திருத்தப் படிவம்",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/wp-content/uploads/2021/07/Import-CusdDec-Amendment-form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "INFAC New Registration Checklist",
+   "nameTa": "INFAC புதிய பதிவு சரிபார்ப்புப் பட்டியல்",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/wp-content/uploads/2025/09/INFAC-NEW-REGISTRATION-CHECKLIST.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "TIEP 1 New Registration Checklist",
+   "nameTa": "TIEP 1 புதிய பதிவு சரிபார்ப்புப் பட்டியல்",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/wp-content/uploads/2025/09/TIEP-1-New-Check-List.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "TIEP 4 New Registration Checklist",
+   "nameTa": "TIEP 4 புதிய பதிவு சரிபார்ப்புப் பட்டியல்",
+   "dept": "Sri Lanka Customs",
+   "category": "Customs",
+   "url": "https://www.customs.gov.lk/wp-content/uploads/2025/09/T4-New-Check-List.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Application Form for Income Certificate (3.4)",
+   "nameTa": "வருமானச் சான்றிதழுக்கான விண்ணப்பப் படிவம் (3.4)",
+   "dept": "Divisional Secretariat / Grama Niladhari (MOHA)",
+   "category": "Divisional Secretariat",
+   "url": "https://moha.gov.lk/web/images/institution/3.4/3.4%20Application%20Form%20for%20Income%20Certificate.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application Form to Obtain a Permit to Transport Timber / Wood Products in Vehicles (3.2) – Tamil",
+   "nameTa": "வாகனங்களில் மரம் / மரப் பொருட்களை ஏற்றிச் செல்வதற்கான அனுமதிப்பத்திரத்தைப் பெறுவதற்கான விண்ணப்பப் படிவம் (3.2) – தமிழ்",
+   "dept": "Divisional Secretariat / Grama Niladhari (MOHA)",
+   "category": "Divisional Secretariat",
+   "url": "https://moha.gov.lk/web/images/institution/3.2/3.2%20-%20tamil%20-%20done.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Business Registration – Sole Proprietorship, Business Name Registration Form (BNR-01) and Grama Niladhari Report",
+   "nameTa": "வியாபாரப் பதிவு – தனி உரிமையாண்மை, வியாபாரப் பெயர் பதிவுப் படிவம் (BNR-01) மற்றும் கிராம உத்தியோகத்தர் அறிக்கை",
+   "dept": "Divisional Secretariat – Welipitiya",
+   "category": "Divisional Secretariat",
+   "url": "http://www.welipitiya.ds.gov.lk/index.php/en/business-registration.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Civil Registrations – First-Timer Identity Card Application",
+   "nameTa": "குடிமைப் பதிவுகள் – முதல் தடவை அடையாள அட்டை விண்ணப்பம்",
+   "dept": "Divisional Secretariat – Arayampathy (Manmunai Pattu)",
+   "category": "Divisional Secretariat",
+   "url": "http://www.manmunaipattu.ds.gov.lk/index.php/en/civil-registrations.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Registration of Business Name – Application Form and Grama Niladhari Report",
+   "nameTa": "வியாபாரப் பெயர் பதிவு – விண்ணப்பப் படிவம் மற்றும் கிராம உத்தியோகத்தர் அறிக்கை",
+   "dept": "Divisional Secretariat – Sri Jayawardhenapura Kotte",
+   "category": "Divisional Secretariat",
+   "url": "http://kotte.ds.gov.lk/index.php/en/covid-19-info/18-our-services/192-registration-of-business-name.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for a Certificate of Weight of a Motor Vehicle (CMT 130)",
+   "nameTa": "மோட்டார் வாகன நிறைச் சான்றிதழ் விண்ணப்பம் (CMT 130)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for a Duplicate Certificate of Registration (CMT 65)",
+   "nameTa": "பதிவுச் சான்றிதழின் பிரதி விண்ணப்பம் (CMT 65)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Registration Consequent on Death of Registered Owner (MTA-7)",
+   "nameTa": "பதிவு செய்யப்பட்ட உரிமையாளரின் மரணத்தின் பின் பதிவு விண்ணப்பம் (MTA-7)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Registration of a Motor Vehicle (MTA-2)",
+   "nameTa": "மோட்டார் வாகனப் பதிவு விண்ணப்பம் (MTA-2)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Revenue Licence for a Motor Vehicle (MTA-11)",
+   "nameTa": "மோட்டார் வாகன வருவாய் உரிம விண்ணப்பம் (MTA-11)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Change of Licensing Authority / Particulars in Certificate of Registration (CMT 72)",
+   "nameTa": "உரிமம் வழங்கும் அதிகாரியை / பதிவுச் சான்றிதழ் விபரங்களை மாற்றுதல் (CMT 72)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Conversion of Foreign Driving Licence",
+   "nameTa": "வெளிநாட்டுச் சாரதி உரிமத்தை மாற்றுதல்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/driving-licence/conversion-of-foreign-licence",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Driving Licence Renewal / Extension of Validity",
+   "nameTa": "சாரதி உரிமம் புதுப்பித்தல் / செல்லுபடியாகும் கால நீடிப்பு",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/driving-licence/renewal-of-validity-and-extension-of-driving-licence",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Duplicate Driving Licence and Change of Particulars",
+   "nameTa": "சாரதி உரிமப் பிரதி மற்றும் விபர மாற்றம்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/driving-licence/duplicate-driving-licence-and-change-of-particulars",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Lost or Damaged Driving Licence",
+   "nameTa": "தொலைந்த அல்லது சேதமடைந்த சாரதி உரிமம்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/driving-licence/lost-or-damaged-licence",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "New Driving Licence",
+   "nameTa": "புதிய சாரதி உரிமம்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/driving-licence/new-driving-licence",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Notice of Deceased Owner (MTA-5)",
+   "nameTa": "இறந்த உரிமையாளர் பற்றிய அறிவிப்பு (MTA-5)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Revenue Licence Renewal",
+   "nameTa": "வருவாய் உரிமம் புதுப்பித்தல்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/vehicle-registration/revenue-licence-renewal",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Statement of Change of Possession of a Motor Vehicle - Ownership Transfer (MTA 6 / MTA 8)",
+   "nameTa": "மோட்டார் வாகன உடைமை மாற்ற அறிக்கை - உரிமை மாற்றம் (MTA 6 / MTA 8)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Statement of Hire Purchase Agreement Relating to a Motor Vehicle (MTA-3)",
+   "nameTa": "மோட்டார் வாகனம் தொடர்பான வாடகைக் கொள்வனவு ஒப்பந்த அறிக்கை (MTA-3)",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/downloads",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Vehicle First Registration",
+   "nameTa": "வாகன முதல் பதிவு",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/vehicle-registration/first-registration",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Vehicle Ownership Transfer",
+   "nameTa": "வாகன உரிமை மாற்றம்",
+   "dept": "Department of Motor Traffic",
+   "category": "Driving Licence & Vehicle",
+   "url": "https://dmt.gov.lk/vehicle-registration/ownership-transfer",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Forms Mentioned Under Attachment 01 and Marking Sheet of the Interview Calling Letter – Sri Lanka Teacher Educators' Service",
+   "nameTa": "இணைப்பு 01 இன் கீழ் குறிப்பிடப்பட்ட படிவங்கள் மற்றும் நேர்காணல் அழைப்புக் கடிதத்தின் புள்ளியிடல் தாள் – இலங்கை ஆசிரியர் கல்வியாளர் சேவை",
+   "dept": "Ministry of Education",
+   "category": "Education",
+   "url": "https://moe.gov.lk/2025/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "G.C.E. (Ordinary Level) Examination – Online Application Instructions for Private Candidates",
+   "nameTa": "க.பொ.த. (சாதாரண தரம்) பரீட்சை – தனிப்பட்ட பரீட்சார்த்திகளுக்கான இணையவழி விண்ணப்ப அறிவுறுத்தல்கள்",
+   "dept": "Department of Examinations",
+   "category": "Education",
+   "url": "https://doenets.lk/images/resources/NEWS/ENG_1641898123068.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Issuing Certificates Online – Instructions for Applicants (G.C.E. O/L and A/L)",
+   "nameTa": "இணையவழியில் சான்றிதழ்கள் வழங்குதல் – விண்ணப்பதாரர்களுக்கான அறிவுறுத்தல்கள் (க.பொ.த. சாதாரண தரம் மற்றும் உயர் தரம்)",
+   "dept": "Department of Examinations",
+   "category": "Education",
+   "url": "https://certificate.doenets.lk/assets/docs/english_instruction.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Ministry of Education – Education Notices and Downloads",
+   "nameTa": "கல்வி அமைச்சு – கல்வி அறிவித்தல்கள் மற்றும் பதிவிறக்கங்கள்",
+   "dept": "Ministry of Education",
+   "category": "Education",
+   "url": "https://moe.gov.lk/en/category/education/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Teacher Recruitment Application System – Teacher Vacancy Notices",
+   "nameTa": "ஆசிரியர் ஆட்சேர்ப்பு விண்ணப்ப முறைமை – ஆசிரியர் வெற்றிட அறிவித்தல்கள்",
+   "dept": "Ministry of Education",
+   "category": "Education",
+   "url": "https://teacher.moe.gov.lk/vacancy_notice.php?tier=all&province=Sabaragamuwa&subject_id=237&medium=Sinhala",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Objection Against a Claimant (Form D)",
+   "nameTa": "கோரிக்கையாளருக்கு எதிரான ஆட்சேபனை (படிவம் D)",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/web/wp-content/uploads/pdf/voters/forms/14_7_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Objection to Voter Registration (Form C)",
+   "nameTa": "வாக்காளர் பதிவுக்கு ஆட்சேபனை (படிவம் C)",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/web/wp-content/uploads/pdf/voters/forms/14_6_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Postal Voting",
+   "nameTa": "அஞ்சல் வாக்களிப்பு",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/en/elections/elections_postal_voting_E.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Voter Registration Claim on Behalf of Another Person (Form B)",
+   "nameTa": "வாக்காளர் பதிவு - மற்றொருவர் சார்பாகக் கோருதல் (படிவம் B)",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/web/wp-content/uploads/pdf/voters/forms/14_2_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Voter Registration Claim to Include / Retain Own Name (Form A)",
+   "nameTa": "வாக்காளர் பதிவு - சொந்தப் பெயரைச் சேர்க்க / தக்கவைக்கக் கோருதல் (படிவம் A)",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/web/wp-content/uploads/pdf/voters/forms/14_1_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Voter Registration Process",
+   "nameTa": "வாக்காளர் பதிவு நடைமுறை",
+   "dept": "Election Commission of Sri Lanka",
+   "category": "Elections & Voter Registration",
+   "url": "https://elections.gov.lk/en/voters/voters_registration_process_E.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Registration as a Consultant / Specialist at Central Environmental Authority (QP/EPC/02/FORM/B)",
+   "nameTa": "மத்திய சுற்றாடல் அதிகாரசபையில் ஆலோசகர் / நிபுணராகப் பதிவு செய்வதற்கான விண்ணப்பம் (QP/EPC/02/FORM/B)",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "https://www.cea.lk/web/images/pdf/2025/EPC/QP-EPC-02-FORM-B.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Renewal of Environmental Protection Licence",
+   "nameTa": "சுற்றாடல் பாதுகாப்பு உரிமத்தைப் புதுப்பிப்பதற்கான விண்ணப்பம்",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "http://cea.lk/web/images/pdf/Epl_renewalapp.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Basic Information Questionnaire (BIQ) – Environmental Approval Requirement of Projects",
+   "nameTa": "அடிப்படைத் தகவல் வினாக்கொத்து (BIQ) – கருத்திட்டங்களின் சுற்றாடல் அங்கீகாரத் தேவை",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "https://www.cea.lk/web/images/pdf/2025/EIA_/BIQ-English_new.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Environmental Protection Licence (EPL) Application",
+   "nameTa": "சுற்றாடல் பாதுகாப்பு உரிம (EPL) விண்ணப்பம்",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "http://www.cea.lk/web/images/pdf/Epl-application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Environmental Recommendation Procedure for Siting of New Industries (Site Clearance) – Application",
+   "nameTa": "புதிய கைத்தொழில்களை அமைப்பதற்கான சுற்றாடல் பரிந்துரை நடைமுறை (இட அனுமதி) – விண்ணப்பம்",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "https://cea.lk/web/implementation-of-environmental-recommendation-procedure-for-siting-of-new-industries-site-clearance",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Questionnaire on Environmental Impact Identification – New Industry Site Application",
+   "nameTa": "சுற்றாடல் தாக்க அடையாளம் குறித்த வினாக்கொத்து – புதிய கைத்தொழில் இட விண்ணப்பம்",
+   "dept": "Central Environmental Authority (CEA)",
+   "category": "Environment",
+   "url": "https://cea.lk/web/images/pdf/newsiteapplication.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "DFAR Regulations Downloads",
+   "nameTa": "மீன்பிடி மற்றும் நீரியல் வளங்கள் திணைக்கள ஒழுங்குவிதிகள் பதிவிறக்கங்கள்",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://fisheriesdept.gov.lk/regulations/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Fisheries 49 Form – Registration of Fishermen and Fishing Vessels",
+   "nameTa": "மீன்பிடி 49 படிவம் – மீனவர்கள் மற்றும் மீன்பிடிக் கலங்கள் பதிவு",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://www.fisheries.gov.lk/institutions/dfar",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Fishing Vessel Departure Clearance Request (MSDFAR)",
+   "nameTa": "மீன்பிடிக் கலம் புறப்படுவதற்கான அனுமதிக் கோரிக்கை (MSDFAR)",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://www.fisheries.gov.lk/institutions/dfar",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "High Seas / EEZ Fishing Operation Licence Application Form",
+   "nameTa": "ஆழ்கடல் / பிரத்தியேகப் பொருளாதார வலய மீன்பிடிச் செயற்பாட்டு உரிம விண்ணப்பப் படிவம்",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://www.fisheries.gov.lk/institutions/dfar",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Skipper Registration and Licence Application Form",
+   "nameTa": "மீன்பிடிக் கலத் தலைவர் பதிவு மற்றும் உரிம விண்ணப்பப் படிவம்",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://www.fisheries.gov.lk/institutions/dfar",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Special Licence Application for Beche-De-Mer (Sea Cucumber) and Chank Exporters",
+   "nameTa": "கடல் அட்டை மற்றும் சங்கு ஏற்றுமதியாளர்களுக்கான விசேட உரிம விண்ணப்பம்",
+   "dept": "Department of Fisheries and Aquatic Resources (DFAR)",
+   "category": "Fisheries",
+   "url": "https://www.fisheries.gov.lk/institutions/dfar",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for the Renewal of Registration for Foreign Employment",
+   "nameTa": "வெளிநாட்டு வேலைவாய்ப்புப் பதிவைப் புதுப்பிப்பதற்கான விண்ணப்பம்",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application to Obtain a New Licence – (LIC-F-29)",
+   "nameTa": "புதிய உரிமத்தைப் பெறுவதற்கான விண்ணப்பம் – (LIC-F-29)",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Care Plans of the Children of Females Who Expect to Leave for Foreign Employment",
+   "nameTa": "வெளிநாட்டு வேலைவாய்ப்புக்காகச் செல்ல எதிர்பார்க்கும் பெண்களின் பிள்ளைகளுக்கான பராமரிப்புத் திட்டங்கள்",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Declaration Form for Self Registration",
+   "nameTa": "சுய பதிவுக்கான உறுதிமொழிப் படிவம்",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Declaration of Recruitment Charges – (F2-Form)",
+   "nameTa": "ஆட்சேர்ப்புக் கட்டணங்கள் உறுதிமொழி – (F2-படிவம்)",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "First Approval Submission Form – (J-Form)",
+   "nameTa": "முதல் அங்கீகாரச் சமர்ப்பிப்புப் படிவம் – (J-படிவம்)",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Job Order Approval Application – First Approval Form-F",
+   "nameTa": "வேலைக் கட்டளை அங்கீகார விண்ணப்பம் – முதல் அங்கீகாரப் படிவம்-F",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "New / Renew Registration for Foreign Employment",
+   "nameTa": "வெளிநாட்டு வேலைவாய்ப்புக்கான புதிய / புதுப்பித்தல் பதிவு",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "http://www.slbfe.lk/new-renew-registration/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Self Declaration Form – Women Over 45 Years",
+   "nameTa": "சுய உறுதிமொழிப் படிவம் – 45 வயதுக்கு மேற்பட்ட பெண்கள்",
+   "dept": "Sri Lanka Bureau of Foreign Employment (SLBFE)",
+   "category": "Foreign Employment",
+   "url": "https://www.slbfe.lk/specimen-form/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Registration of Medicines (Schedule IV, Form A)",
+   "nameTa": "மருந்துகள் பதிவுக்கான விண்ணப்பம் (அட்டவணை IV, படிவம் A)",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://www.nmra.gov.lk/pages/medicines",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Sample Import Licence for Registration Samples (Schedule XI)",
+   "nameTa": "பதிவு மாதிரிகள் இறக்குமதி உரிமத்திற்கான விண்ணப்பம் (அட்டவணை XI)",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://www.nmra.gov.lk/pages/medicines",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application Form for Lot Release Certificate for Vaccines & Sera",
+   "nameTa": "தடுப்பூசிகள் மற்றும் சீரம் தொகுதி வெளியீட்டுச் சான்றிதழுக்கான விண்ணப்பப் படிவம்",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://www.nmra.gov.lk/pages/medicines",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application Form for the Recommendation of Residence Visa to Pharmaceutical Company Employees",
+   "nameTa": "மருந்து நிறுவன ஊழியர்களுக்கு வதிவிட விசா பரிந்துரைக்கான விண்ணப்பப் படிவம்",
+   "dept": "Ministry of Health",
+   "category": "Health",
+   "url": "https://www.health.gov.lk/moh-page/training-fellowship-relevant-document/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Check List for Evaluation of New Borderline Product Registration Applications (F-BPR-001)",
+   "nameTa": "புதிய எல்லைநிலைப் பொருள் பதிவு விண்ணப்பங்களை மதிப்பீடு செய்வதற்கான சரிபார்ப்புப் பட்டியல் (F-BPR-001)",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://cdn.prod.website-files.com/666d0695ca3ba7fa496a5068/68244d49ff1e2b9b65499a54_F-BPR-001%20Revised%20Check%20List-Borderlien%20Products%20Registration%20Applications.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Declaration of the Owner / Applicant for Wholesale / Retail Pharmacy Registration",
+   "nameTa": "மொத்த / சில்லறை மருந்தகப் பதிவுக்கான உரிமையாளர் / விண்ணப்பதாரர் உறுதிமொழி",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://cdn.prod.website-files.com/666d0695ca3ba7fa496a5068/66a33a0e1c364d68c69ee3b7_Declaration_form_Owner_3_1.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Form to be Completed to Obtain the Warm Cloth Allowance Prior to Departure Abroad",
+   "nameTa": "வெளிநாடு செல்வதற்கு முன் கம்பளி ஆடைக் கொடுப்பனவைப் பெறுவதற்கு நிரப்ப வேண்டிய படிவம்",
+   "dept": "Ministry of Health",
+   "category": "Health",
+   "url": "https://www.health.gov.lk/moh-page/training-fellowship-relevant-document/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "NMRA Pharmacy Application Forms, Declaration Forms and Relevant Documents",
+   "nameTa": "மருந்தக விண்ணப்பப் படிவங்கள், உறுதிமொழிப் படிவங்கள் மற்றும் தொடர்புடைய ஆவணங்கள்",
+   "dept": "National Medicines Regulatory Authority (NMRA)",
+   "category": "Health",
+   "url": "https://www.nmra.gov.lk/pages/pharmacy",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Registration Form for Private Hospitals, Nursing Homes and Maternity Homes (PHSRC 01)",
+   "nameTa": "தனியார் வைத்தியசாலைகள், தாதியர் இல்லங்கள் மற்றும் மகப்பேறு இல்லங்களுக்கான பதிவுப் படிவம் (PHSRC 01)",
+   "dept": "Private Health Services Regulatory Council / Ministry of Health",
+   "category": "Health",
+   "url": "http://www.phsrc.lk/content/files/applications/Private_Hospital_Registration_Form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Site Approval - Housing/Apartment/Mixed Development (Section 17)",
+   "nameTa": "இட அனுமதி விண்ணப்பம் - வீட்டு / குடியிருப்பு திட்டங்கள்",
+   "dept": "Board of Investment",
+   "category": "Investment",
+   "url": "https://investsrilanka.com/wp-content/uploads/2025/06/Site-Application-Housing.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Existing Investor Applications & Forms - Import/Export, Building Plan, Duty-Free Material",
+   "nameTa": "ஏற்கனவே உள்ள முதலீட்டாளர் விண்ணப்பங்கள் மற்றும் படிவங்கள்",
+   "dept": "Board of Investment",
+   "category": "Investment",
+   "url": "https://investsrilanka.com/home/download/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "EPF Benefit Claim Form K",
+   "nameTa": "ஊழியர் சேமலாப நிதி நன்மை கோரிக்கை படிவம் K",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://labourdept.gov.lk/downloads/lbr_laws/k-form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "EPF Member Re-Registration Form (RR Form)",
+   "nameTa": "ஊழியர் சேமலாப நிதி உறுப்பினர் மீள்பதிவு படிவம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://epf.lk/wp-content/uploads/2024/06/RR-Form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "EPF Registration - Form D and D Annexure (Employer Registration)",
+   "nameTa": "ஊழியர் சேமலாப நிதி பதிவு - படிவம் D",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://labourdept.gov.lk/epf-registration/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "ETF Application for Registration of Employers",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி தொழில் வழங்குநர் பதிவு விண்ணப்பம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/03/Application_for_Registration_of_Employers.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF Claim Application Form VI - Termination of Employment",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி கோரிக்கை படிவம் VI",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2023/04/New-Claim-Form-Ammend-on01.04.2023.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF Employer Request for e-Services Login Account",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி மின்-சேவை கணக்கு விண்ணப்பம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2026/05/Application-of-Empoyer-For-ETF-Service.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF Form II Return, Reconciliation & Summary Formats",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி படிவம் II அறிக்கை",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/09/Formats-of-Form-II-Return-Reconciliation-Summary.xlsx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "ETF Form SE-A - Self-Employed Member Application",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி சுயதொழில் உறுப்பினர் விண்ணப்பம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/03/Self-Employed-Mem-Application-Form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF Form VI(A) - Certificate of Employer",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி படிவம் VI(A) - தொழில் வழங்குநர் சான்றிதழ்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/03/Certification_of_Employer.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF Form VIII - Death Claim Application",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி படிவம் VIII - மரண கோரிக்கை",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/03/Death_Claim_Application_Forms.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF R1 Remittance Form",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி R1 செலுத்துகை படிவம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/03/R1-Remittance-Form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETF R4 Remittance Form",
+   "nameTa": "ஊழியர் நம்பிக்கை நிதி R4 செலுத்துகை படிவம்",
+   "dept": "Labour Department / EPF / ETF",
+   "category": "Labour & EPF/ETF",
+   "url": "https://etfb.lk/wp-content/uploads/2021/11/R4_Remittance_Form_20210713.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Development of Land / Obtaining Canal Reservation",
+   "nameTa": "காணி அபிவிருத்தி / கால்வாய் ஒதுக்கீட்டைப் பெறுவதற்கான விண்ணப்பம்",
+   "dept": "Sri Lanka Land Development Corporation",
+   "category": "Land",
+   "url": "https://www.landdevelopment.lk/wp-content/uploads/2023/01/lm_app_eng.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application Form for Obtaining a Grant Letter for a Licensed Land (1.3)",
+   "nameTa": "உரிமம் பெற்ற காணிக்கான கொடைக் கடிதத்தைப் பெறுவதற்கான விண்ணப்பப் படிவம் (1.3)",
+   "dept": "Land Commissioner General / Divisional Secretariat (MOHA)",
+   "category": "Land",
+   "url": "https://moha.gov.lk/web/images/institution/1.3/1.3%20Application%20form%20for%20obtaining%20a%20grant%20letter%20for%20a%20licensed%20land.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application Form Relevant to the Nomination or Cancellation of the Licence / Allowance Book / Passbook (1.4)",
+   "nameTa": "உரிமம் / கொடுப்பனவுப் புத்தகம் / வங்கிப் புத்தகத்தின் நியமனம் அல்லது இரத்து தொடர்பான விண்ணப்பப் படிவம் (1.4)",
+   "dept": "Land Commissioner General / Divisional Secretariat (MOHA)",
+   "category": "Land",
+   "url": "https://moha.gov.lk/web/images/institution/1.4/1.4%20ENGLISH.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application to Remove / Transfer Land Not Registered Under a Deed – Grant/Permit Certificate (1.6)",
+   "nameTa": "உறுதியின் கீழ் பதிவு செய்யப்படாத காணியை நீக்க / மாற்றுவதற்கான விண்ணப்பம் – கொடை/அனுமதிப்பத்திரச் சான்றிதழ் (1.6)",
+   "dept": "Land Commissioner General / Divisional Secretariat (MOHA)",
+   "category": "Land",
+   "url": "https://moha.gov.lk/web/images/institution/1.6/1.6%20grant.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Land Administration – LDO Permit and Land Grant Guidance",
+   "nameTa": "காணி நிர்வாகம் – காணி அபிவிருத்திக் கட்டளைச் சட்ட அனுமதிப்பத்திரம் மற்றும் காணிக் கொடை வழிகாட்டல்",
+   "dept": "Land Commissioner General's Department / Divisional Secretariat",
+   "category": "Land",
+   "url": "http://www.welipitiya.ds.gov.lk/index.php/en/land-administration.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Land Commissioner General's Department – Announcements and Downloads",
+   "nameTa": "காணி ஆணையாளர் நாயகம் திணைக்களம் – அறிவித்தல்கள் மற்றும் பதிவிறக்கங்கள்",
+   "dept": "Land Commissioner General's Department",
+   "category": "Land",
+   "url": "https://landcom.gov.lk/englishDoc/home_en.php",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for a National Identity Card (Form B / D.R.P/1,7,8)",
+   "nameTa": "தேசிய அடையாள அட்டை விண்ணப்பம் (படிவம் B)",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/formats/application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application Form for Translation of National Identity Card into English",
+   "nameTa": "தேசிய அடையாள அட்டையை ஆங்கிலத்தில் மொழிபெயர்க்கும் விண்ணப்பப் படிவம்",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/formats/english_translation.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Authorization to Obtain an English Translation of the National Identity Card",
+   "nameTa": "தேசிய அடையாள அட்டையின் ஆங்கில மொழிபெயர்ப்பைப் பெறுவதற்கான அதிகாரமளிப்பு",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/formats/engtranseng.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Handing Over National Identity Card of a Deceased Person (Form DRP/OP/01/3)",
+   "nameTa": "இறந்த நபரின் தேசிய அடையாள அட்டையை ஒப்படைத்தல் (படிவம் DRP/OP/01/3)",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/formats/D%20format/annexure.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Late Registration of National Identity Card (Form D.R.P/OP/02/03)",
+   "nameTa": "தேசிய அடையாள அட்டை தாமதமான பதிவு (படிவம் D.R.P/OP/02/03)",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/downloads/application%2002_3english.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "National Identity Card Forms and Guidelines (Downloads)",
+   "nameTa": "தேசிய அடையாள அட்டைப் படிவங்கள் மற்றும் வழிகாட்டுதல்கள் (பதிவிறக்கங்கள்)",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/downloads.php",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Obtaining a National Identity Card - First Issue, Lost, Amendments, Dual Citizens",
+   "nameTa": "தேசிய அடையாள அட்டையைப் பெறுதல் - முதல் வழங்கல், தொலைந்தது, திருத்தங்கள், இரட்டைக் குடியுரிமையாளர்கள்",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/normal.php",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Verification of Temporary Residential Address",
+   "nameTa": "தற்காலிக வதிவிட முகவரியை உறுதிப்படுத்துதல்",
+   "dept": "Department for Registration of Persons",
+   "category": "National Identity Card",
+   "url": "https://drp.gov.lk/en/assets/formats/0207.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application to Courier Sri Lankan Passports",
+   "nameTa": "இலங்கைக் கடவுச்சீட்டுகளை கூரியர் மூலம் அனுப்பும் விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/CourierSriLankanPassports.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Children Deletion from Passport (Form C)",
+   "nameTa": "கடவுச்சீட்டிலிருந்து பிள்ளைகளை நீக்குதல் (படிவம் C)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/applications/child_deletion_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Citizenship for Persons of Chinese Origin - 2008 Act No. 38 Application (Schedule A)",
+   "nameTa": "சீன வம்சாவளியினருக்கான குடியுரிமை - 2008 ஆம் ஆண்டு 38 ஆம் இலக்கச் சட்ட விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/citizenship/chinese_citizenship.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Citizenship for Persons of Indian Origin - 2003 Act No. 35 Application",
+   "nameTa": "இந்திய வம்சாவளியினருக்கான குடியுரிமை - 2003 ஆம் ஆண்டு 35 ஆம் இலக்கச் சட்ட விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/citizenship/2003-35_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Citizenship for Stateless Persons - 1988 Act No. 39 Application (Form IC/C/SPA)",
+   "nameTa": "நாடற்றவர்களுக்கான குடியுரிமை - 1988 ஆம் ஆண்டு 39 ஆம் இலக்கச் சட்ட விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/citizenship/88-39_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Dual Citizenship Application (Form S)",
+   "nameTa": "இரட்டைக் குடியுரிமை விண்ணப்பம் (படிவம் S)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/citizenship/DualCIT_Application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Entry Visa Application (Form B)",
+   "nameTa": "நுழைவு விசா விண்ணப்பம் (படிவம் B)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/entry_visit_visa.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "ETA (Electronic Travel Authorization) Application",
+   "nameTa": "மின்னணு பயண அனுமதி (ETA) விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/eta_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Golden Paradise Residence Visa Application / Extension",
+   "nameTa": "கோல்டன் பரடைஸ் வதிவிட விசா விண்ணப்பம் / நீடிப்பு",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/golden_paradise_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Lost or Stolen Passport Complaint Form",
+   "nameTa": "தொலைந்த அல்லது திருடப்பட்ட கடவுச்சீட்டு முறைப்பாட்டுப் படிவம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/applications/complaint_form%20_stolen_and_lost_sri%20lankan_passport.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Multiple Entry Visa Application",
+   "nameTa": "பல்தடவை நுழைவு விசா விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/multiple_entry_visa.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Overseas Missions Passport Application (Form K-35A)",
+   "nameTa": "வெளிநாட்டுத் தூதரகங்கள் மூலம் கடவுச்சீட்டு விண்ணப்பம் (படிவம் K-35A)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/new_om_application_form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Passport Amendments & Alterations Application (Form O)",
+   "nameTa": "கடவுச்சீட்டு திருத்தங்கள் மற்றும் மாற்றங்கள் விண்ணப்பம் (படிவம் O)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/amendment.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Permanent Residence Visa Application",
+   "nameTa": "நிரந்தர வதிவிட விசா விண்ணப்பம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/acts/PRV/APPLICATION%20FOR%20PRV.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Personal Particulars Form for Security Clearance",
+   "nameTa": "பாதுகாப்பு அனுமதிக்கான தனிப்பட்ட விபரப் படிவம்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/personal_particular_form_security_clearance.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Registration of a Birth Outside Sri Lanka (Citizenship)",
+   "nameTa": "இலங்கைக்கு வெளியே நிகழ்ந்த பிறப்பைப் பதிவு செய்தல் (குடியுரிமை)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/citizenship/birthregistration.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Renunciation of Citizenship of Sri Lanka (Form K)",
+   "nameTa": "இலங்கைக் குடியுரிமையைத் துறத்தல் (படிவம் K)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/downloads/form_k_citizenship.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Request to Issue a Separate Passport to a Child",
+   "nameTa": "பிள்ளைக்குத் தனிக் கடவுச்சீட்டு வழங்கக் கோருதல்",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/request_letter.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Residence Visa Application (Form A)",
+   "nameTa": "வதிவிட விசா விண்ணப்பம் (படிவம் A)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/residence_visa.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Resident Guest Scheme Application (RGS I)",
+   "nameTa": "வதிவிட விருந்தினர் திட்ட விண்ணப்பம் (RGS I)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/ResidentGuestScheme.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Spouse Visa - First Issuance (Foreign Spouse)",
+   "nameTa": "வாழ்க்கைத் துணை விசா - முதல் வழங்கல் (வெளிநாட்டு வாழ்க்கைத் துணை)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/application_english_foreign_spouse.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Spouse Visa - First Issuance (Sri Lankan Spouse)",
+   "nameTa": "வாழ்க்கைத் துணை விசா - முதல் வழங்கல் (இலங்கை வாழ்க்கைத் துணை)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/application_englsh_sri_lankan_spouse.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Transit Visa Application (Form C)",
+   "nameTa": "இடைத்தங்கல் விசா விண்ணப்பம் (படிவம் C)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/TransitVisa.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Travel Document (Passport) Application - New / Renewal (Form K-35A, downloadable)",
+   "nameTa": "பயண ஆவணம் (கடவுச்சீட்டு) விண்ணப்பம் - புதியது / புதுப்பித்தல் (படிவம் K-35A)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Travel Document (Passport) Application - New / Renewal (Form K-35A, online fillable)",
+   "nameTa": "பயண ஆவணம் (கடவுச்சீட்டு) விண்ணப்பம் - புதியது / புதுப்பித்தல் (படிவம் K-35A)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/applications/passport_application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Travel Document Application Instructions - Tamil (Form K-35A)",
+   "nameTa": "பயண ஆவண விண்ணப்ப அறிவுறுத்தல்கள் - தமிழ் (படிவம் K-35A)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/applications/T.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Visa Exemption for Dual Citizens (Form A1)",
+   "nameTa": "இரட்டைக் குடியுரிமையாளர்களுக்கான விசா விலக்கு (படிவம் A1)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "http://www.immigration.gov.lk/content/files/visa/visa_exemption_5_2.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Visit Visa Extension Application (Form IM 32)",
+   "nameTa": "வருகை விசா நீடிப்பு விண்ணப்பம் (படிவம் IM 32)",
+   "dept": "Department of Immigration and Emigration",
+   "category": "Passport & Visa",
+   "url": "https://www.immigration.gov.lk/content/files/visa/vistvisaext.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "First Pension Payment",
+   "nameTa": "முதல் ஓய்வூதியக் கொடுப்பனவு",
+   "dept": "Department of Pensions",
+   "category": "Pensions",
+   "url": "https://pensions.gov.lk/index.php/en/what-we-do/first-pension-payment",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Life Certificate Status - User Guide",
+   "nameTa": "உயிருடன் இருப்பதற்கான சான்றிதழ் நிலை - பயனர் வழிகாட்டி",
+   "dept": "Department of Pensions",
+   "category": "Pensions",
+   "url": "https://pensions.gov.lk/images/fupload/en_1769153846_Life_Certificate_status.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Pension Applications - Forms Downloads",
+   "nameTa": "ஓய்வூதிய விண்ணப்பங்கள் - படிவப் பதிவிறக்கங்கள்",
+   "dept": "Department of Pensions",
+   "category": "Pensions",
+   "url": "https://www.pensions.gov.lk/index.php/en/downloads/application/pension-applications",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Widows' / Widowers' and Orphans' Pension (W&OP) Benefits",
+   "nameTa": "விதவைகள் / தபுதாரர்கள் மற்றும் அநாதைகள் ஓய்வூதிய (W&OP) நன்மைகள்",
+   "dept": "Department of Pensions",
+   "category": "Pensions",
+   "url": "https://pensions.gov.lk/index.php/en/what-we-do/w-op-benefits",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Police Clearance Certificate - Apply Online",
+   "nameTa": "பொலிஸ் தெளிவுச் சான்றிதழ் - இணையத்தில் விண்ணப்பிக்கவும்",
+   "dept": "Sri Lanka Police",
+   "category": "Police",
+   "url": "https://eservices.police.lk/ClearanceCertificate/home.action",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Police Clearance Certificate Application Instructions (English)",
+   "nameTa": "பொலிஸ் தெளிவுச் சான்றிதழ் விண்ணப்ப அறிவுறுத்தல்கள் (ஆங்கிலம்)",
+   "dept": "Sri Lanka Police",
+   "category": "Police",
+   "url": "https://police.lk/wp-content/uploads/2026/02/English_clearance_instruction_2024-12-03.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Police Clearance Certificates",
+   "nameTa": "பொலிஸ் தெளிவுச் சான்றிதழ்கள்",
+   "dept": "Sri Lanka Police",
+   "category": "Police",
+   "url": "https://police.lk/clearance-certificates/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Police Clearance Ready Reports",
+   "nameTa": "தயாராக உள்ள பொலிஸ் தெளிவு அறிக்கைகள்",
+   "dept": "Sri Lanka Police",
+   "category": "Police",
+   "url": "https://police.lk/ready-reports/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Cash on Delivery Service",
+   "nameTa": "பொருள் வழங்கலின் போது பணம் செலுத்தும் சேவை",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "https://slpost.gov.lk/cash-on-delivery-service/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "EMS (Express Mail Service)",
+   "nameTa": "EMS (விரைவு அஞ்சல் சேவை)",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "https://slpost.gov.lk/services/ems/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Money Orders",
+   "nameTa": "பணக் கட்டளைகள்",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "http://slpost.gov.lk/money-orders/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Payments of Money Orders",
+   "nameTa": "பணக் கட்டளைக் கொடுப்பனவுகள்",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "https://slpost.gov.lk/money-orders/payments-of-money-orders/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Pension and Social Payments",
+   "nameTa": "ஓய்வூதியம் மற்றும் சமூகக் கொடுப்பனவுகள்",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "http://slpost.gov.lk/pension-and-social-payments/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Vehicle Traffic Fine Payment",
+   "nameTa": "வாகனப் போக்குவரத்து அபராதக் கொடுப்பனவு",
+   "dept": "Department of Posts",
+   "category": "Postal Services",
+   "url": "https://slpost.gov.lk/vehicle-fine-payment-2/",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Aswesuma Beneficiary Application Form",
+   "nameTa": "அஸ்வெசும பயனாளி விண்ணப்பப் படிவம்",
+   "dept": "Welfare Benefits Board",
+   "category": "Samurdhi / Welfare",
+   "url": "https://www.wbb.gov.lk/web/beneficiary/form",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Aswesuma Welfare Benefit Programme – Application, Appeals and Objections",
+   "nameTa": "அஸ்வெசும நலன்புரிப் பயன் திட்டம் – விண்ணப்பம், மேன்முறையீடுகள் மற்றும் ஆட்சேபனைகள்",
+   "dept": "Welfare Benefits Board / Divisional Secretariat",
+   "category": "Samurdhi / Welfare",
+   "url": "http://www.welipitiya.ds.gov.lk/index.php/en/social-welfare-and-benefits.html",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Samurdhi Social Development – Sipdora Scholarship Applications",
+   "nameTa": "சமுர்த்தி சமூக அபிவிருத்தி – சிப்தொர புலமைப்பரிசில் விண்ணப்பங்கள்",
+   "dept": "Department of Samurdhi Development",
+   "category": "Samurdhi / Welfare",
+   "url": "http://www.samurdhi.gov.lk/news/post.php?slug=social-development",
+   "linkType": "page"
+  },
+  {
+   "nameEn": "Application for Qualification Approval under SLS 1446",
+   "nameTa": "SLS 1446 இன் கீழ் தகைமை அங்கீகாரத்திற்கான விண்ணப்பம்",
+   "dept": "Sri Lanka Standards Institution (SLSI)",
+   "category": "Standards",
+   "url": "https://slsi.lk/wp-content/uploads/2023/05/ES-QLAP-IM-AP-1446.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for the Certification of Food Safety Management System – ISO 22000 / SLS 1266 / FSSC 22000",
+   "nameTa": "உணவுப் பாதுகாப்பு முகாமைத்துவ முறைமைச் சான்றளிப்புக்கான விண்ணப்பம் – ISO 22000 / SLS 1266 / FSSC 22000",
+   "dept": "Sri Lanka Standards Institution (SLSI)",
+   "category": "Standards",
+   "url": "https://slsi.lk/wp-content/uploads/2024/01/FSMS-Application-F11.0-01-2024.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for the Diploma in Quality Management (TR/FM/03)",
+   "nameTa": "தர முகாமைத்துவ டிப்ளோமாவுக்கான விண்ணப்பம் (TR/FM/03)",
+   "dept": "Sri Lanka Standards Institution (SLSI)",
+   "category": "Standards",
+   "url": "https://slsi.lk/wp-content/uploads/2026/05/application_DQM.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Good Agricultural Practices (GAP) Certification Scheme – Application Form",
+   "nameTa": "நல்ல விவசாய நடைமுறைகள் (GAP) சான்றளிப்புத் திட்டம் – விண்ணப்பப் படிவம்",
+   "dept": "Sri Lanka Standards Institution (SLSI)",
+   "category": "Standards",
+   "url": "https://slsi.lk/wp-content/uploads/2026/06/NEW-APPLICATION-FORM-FOR-GAP-Certification.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "SLS Mark Product Certification Scheme – Application for a Permit to Use the SLS Mark (FM-CP-01)",
+   "nameTa": "SLS குறி உற்பத்திச் சான்றளிப்புத் திட்டம் – SLS குறியைப் பயன்படுத்துவதற்கான அனுமதிக்கான விண்ணப்பம் (FM-CP-01)",
+   "dept": "Sri Lanka Standards Institution (SLSI)",
+   "category": "Standards",
+   "url": "https://slsi.lk/wp-content/uploads/2025/07/FM-CP-01-Application-form2025.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Annual Statement of Employer - APIT Instructions & Schedules 2025/2026",
+   "nameTa": "முன்கூட்டிய தனிநபர் வருமான வரி - தொழில் வழங்குநர் ஆண்டு அறிக்கை வழிமுறைகள்",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "http://www.ird.gov.lk/en/Downloads/Other_PAYE_Doc/Asmt_APIT_Guide_2025_2026_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Annual Statement of Withholding Tax / Advance Income Tax 2022/2023 (Asmt_WHT_001)",
+   "nameTa": "பிடித்து வைக்கும் வரி / முன்கூட்டிய வருமான வரி ஆண்டு அறிக்கை",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/Other_WHT_Doc/ASMT_WHT_001_2022_2023_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Tax Type Registration - SSCL (TPR_005 SSCL)",
+   "nameTa": "சமூகப் பாதுகாப்பு பங்களிப்பு வரி பதிவு விண்ணப்பம்",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/TaxpayerRegistrationDocs/TPR_005%28SSCL%29_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Temporary VAT Registration (VAT 12)",
+   "nameTa": "தற்காலிக பெறுமதி சேர் வரி பதிவு விண்ணப்பம்",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/publications/Unit%20Profiles_Tax%20Payer%20Service%20Unit/Form_App_Temporary_VAT.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Obtaining a Taxpayer Identification Number (TIN) - Registration Guidelines & Forms TPR_001/TPR_002/TPR_005",
+   "nameTa": "வரி செலுத்துநர் அடையாள எண் (TIN) பதிவு வழிகாட்டி மற்றும் படிவங்கள்",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Shared%20Documents/TPR_Guidelines_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Return of Income - Individual 2025/2026 (Asmt_IIT_001)",
+   "nameTa": "தனிநபர் வருமான வரி அறிக்கை 2025/2026",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/IT_Individuals_Doc/Asmt_IIT_001_2025_2026_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Return of Income - Individual Schedules 2025/2026 (Asmt_IIT_002)",
+   "nameTa": "தனிநபர் வருமான வரி அட்டவணைகள் 2025/2026",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/IT_Individuals_Doc/Asmt_IIT_002_2025_2026_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Return of Income - Partnership 2025/2026 (Asmt_PIT_001)",
+   "nameTa": "பங்குடைமை வருமான வரி அறிக்கை 2025/2026",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/IT_Partnerships_Doc/Asmt_PIT_001_2025_2026_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Return of Income - Resident/Non-Resident Companies 2024/2025 (Asmt_CIT_001)",
+   "nameTa": "நிறுவன வருமான வரி அறிக்கை 2024/2025",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/IT_Corporate_Doc/Asmt_CIT_001_2024_2025_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Return of Social Security Contribution Levy (SSCL_20)",
+   "nameTa": "சமூகப் பாதுகாப்பு பங்களிப்பு வரி அறிக்கை",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/Other_SSCL_Doc/SSCL_20_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Statement of Estimated Tax (SET) Credit Schedule 2025/2026",
+   "nameTa": "மதிப்பிடப்பட்ட வரி வரவு அட்டவணை 2025/2026",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://www.ird.gov.lk/en/Downloads/IT_SET_Doc/SET_Schedule_25_26(Tax_Credit)_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Statement of Estimated Tax Payable 2025/2026 (SET)",
+   "nameTa": "மதிப்பிடப்பட்ட வரி செலுத்துகை அறிக்கை 2025/2026",
+   "dept": "Inland Revenue Department",
+   "category": "Tax",
+   "url": "https://ird.gov.lk/en/Downloads/IT_SET_Doc/SET_2025_2026_E.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Customs Clearance of RTTE for Commercial Purposes (Appendix K)",
+   "nameTa": "வணிக நோக்கத்திற்கான உபகரண சுங்க விடுவிப்பு விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/Application_CCRCP_Appendix_K.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Application for Issue of Vendor Licence",
+   "nameTa": "விற்பனையாளர் உரிம விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/Vendor_Licence_Application_Form.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Issue/Renewal of Frequency Use - Satellite Service",
+   "nameTa": "செயற்கைக்கோள் சேவை அதிர்வெண் பயன்பாட்டு உரிம விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "http://www.trc.gov.lk/content/files/spectrum/Satellite_Application.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Permit to Import Representative Samples of RTTE (Appendix H)",
+   "nameTa": "வகை அனுமதிக்கான மாதிரி இறக்குமதி அனுமதி விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/Application_IRS_Appendix_H.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Application for Permit to Import RTTE for Commercial Purposes / Own Use (Appendix J)",
+   "nameTa": "வணிக / சொந்தப் பயன்பாட்டிற்கு உபகரண இறக்குமதி அனுமதி விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/Application_%20Permit_to_ImportRTTE_forCommercialPurposes_OwnUse.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Application for Reservation of Radio Frequencies - Radio & TV Broadcasting",
+   "nameTa": "வானொலி மற்றும் தொலைக்காட்சி ஒளிபரப்பு அதிர்வெண் ஒதுக்கீட்டு விண்ணப்பம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/AppliReservation.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Simplified Type Approval Form for RTTE (Appendix B)",
+   "nameTa": "எளிமைப்படுத்தப்பட்ட வகை அனுமதிப் படிவம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/SimplifiedTypeApprovalForm_AppendixB.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Standard Type Approval Form for RTTE (Appendix A)",
+   "nameTa": "வானொலி தொலைத்தொடர்பு முனைய உபகரண நிலையான வகை அனுமதிப் படிவம்",
+   "dept": "Telecommunications Regulatory Commission of Sri Lanka (TRCSL)",
+   "category": "Telecom Licence",
+   "url": "https://www.trc.gov.lk/content/files/spectrum/StandardTypeApprovalForm_AppendixA.docx",
+   "linkType": "doc"
+  },
+  {
+   "nameEn": "Admission of Students with Foreign Qualifications – Handbook 2025/2026 (with Application Form)",
+   "nameTa": "வெளிநாட்டுத் தகைமைகளைக் கொண்ட மாணவர்கள் அனுமதி – கையேடு 2025/2026 (விண்ணப்பப் படிவத்துடன்)",
+   "dept": "University Grants Commission (UGC)",
+   "category": "Universities",
+   "url": "https://www.ugc.ac.lk/downloads/Foreign_HB_2025-2026.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Application for Admission of Students with Foreign Qualifications to Undergraduate Courses – Academic Year 2025/2026",
+   "nameTa": "வெளிநாட்டுத் தகைமைகளைக் கொண்ட மாணவர்களை இளங்கலைப் பாடநெறிகளுக்கு அனுமதிப்பதற்கான விண்ணப்பம் – கல்வியாண்டு 2025/2026",
+   "dept": "University Grants Commission (UGC)",
+   "category": "Universities",
+   "url": "https://www.ugc.ac.lk/downloads/Application_Form_2025-2026.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Form of Application for the Internal Candidates – University Grants Commission",
+   "nameTa": "உள்ளகப் பரீட்சார்த்திகளுக்கான விண்ணப்பப் படிவம் – பல்கலைக்கழக மானியங்கள் ஆணைக்குழு",
+   "dept": "University Grants Commission (UGC)",
+   "category": "Universities",
+   "url": "https://www.ugc.ac.lk/attachments/2439_Application- Internal.pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "Form of Application – University Grants Commission (Posts)",
+   "nameTa": "விண்ணப்பப் படிவம் – பல்கலைக்கழக மானியங்கள் ஆணைக்குழு (பதவிகள்)",
+   "dept": "University Grants Commission (UGC)",
+   "category": "Universities",
+   "url": "https://ugc.ac.lk/attachments/1331_Application%20(1).pdf",
+   "linkType": "pdf"
+  },
+  {
+   "nameEn": "University Special Admission for Blind and Differently Abled Candidates – Advertisement and Application Guidance",
+   "nameTa": "பார்வையற்ற மற்றும் விசேட தேவையுடைய பரீட்சார்த்திகளுக்கான பல்கலைக்கழக விசேட அனுமதி – விளம்பரம் மற்றும் விண்ணப்ப வழிகாட்டல்",
+   "dept": "University Grants Commission (UGC)",
+   "category": "Universities",
+   "url": "https://www.ugc.ac.lk/attachments/2694_Disable%20Advertisement%20English.pdf",
+   "linkType": "pdf"
+  }
+ ]
+}
